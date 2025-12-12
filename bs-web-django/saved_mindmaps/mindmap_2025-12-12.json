@@ -1,0 +1,116 @@
+{
+  "layout": "logicalStructure",
+  "root": {
+    "data": {
+      "uid": "af66ff09-6d1f-4b9b-ae13-3817428dda8b",
+      "richText": true,
+      "text": "<p>中心主题</p>",
+      "expand": true,
+      "isActive": false,
+      "imgMap": {}
+    },
+    "children": [
+      {
+        "data": {
+          "text": "<p>阿布</p>",
+          "uid": "3ce875b2-caea-470a-a64b-61e9934500a5",
+          "expand": true,
+          "richText": true,
+          "isActive": false
+        },
+        "children": [
+          {
+            "data": {
+              "text": "<p>扫扽家</p>",
+              "uid": "7f78ef26-e79c-4d30-a36c-ba745f9b294f",
+              "expand": true,
+              "richText": true,
+              "isActive": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "data": {
+          "text": "<p>得到的</p>",
+          "expand": true,
+          "richText": true,
+          "isActive": false,
+          "uid": "eeff59ce-70b2-401a-989a-d921633b5867"
+        },
+        "children": [
+          {
+            "data": {
+              "text": "<p>松坎</p>",
+              "uid": "b7099ad9-f877-409e-b992-9347534cc2e7",
+              "expand": true,
+              "richText": true,
+              "isActive": false
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "root": {
+      "data": {
+        "text": "根节点"
+      },
+      "children": [
+        {
+          "data": {
+            "text": "二级节点",
+            "generalization": {
+              "text": "概要"
+            }
+          },
+          "children": [
+            {
+              "data": {
+                "text": "分支主题"
+              },
+              "children": []
+            },
+            {
+              "data": {
+                "text": "分支主题"
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    "smmVersion": "0.14.0-fix.1"
+  },
+  "theme": {
+    "template": "default",
+    "config": {}
+  },
+  "view": {
+    "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "shear": 0,
+      "rotate": 0,
+      "translateX": -261.4999599456787,
+      "translateY": -14.499982833862305,
+      "originX": 0,
+      "originY": 0,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "e": -261.4999599456787,
+      "f": -14.499982833862305
+    },
+    "state": {
+      "scale": 1,
+      "x": -261.4999599456787,
+      "y": -14.499982833862305,
+      "sx": -15.499959945678711,
+      "sy": -14.499982833862305
+    }
+  }
+}

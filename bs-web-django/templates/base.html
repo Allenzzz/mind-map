@@ -1,0 +1,191 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}思绪思维导图 - Django版{% endblock %}</title>
+    
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/bootstrap-icons.css' %}" rel="stylesheet">
+    
+    <!-- Simple Mind Map CSS -->
+    <link href="{% static 'css/simpleMindMap.umd.min.css' %}" rel="stylesheet">
+    
+    <!-- 自定义CSS -->
+     <link href="{% static 'css/minds.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- 主题切换按钮 -->
+    <button class="theme-toggle-btn" id="themeToggle" title="切换主题">
+        <i class="bi bi-moon"></i>
+    </button>
+    
+    <!-- 主内容区 -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- 右侧中央工具栏 -->
+    <div class="right-center-toolbar">
+        <button class="btn" id="nodeStyleBtn" title="节点样式">
+            <i class="bi bi-palette"></i>
+            <span class="tooltip">节点样式</span>
+        </button>
+        <button class="btn" id="basicStyleBtn" title="基础样式">
+            <i class="bi bi-brush"></i>
+            <span class="tooltip">基础样式</span>
+        </button>
+        <button class="btn" id="themeBtn" title="主题">
+            <i class="bi bi-paint-bucket"></i>
+            <span class="tooltip">主题</span>
+        </button>
+        <button class="btn" id="structureBtn" title="结构">
+            <i class="bi bi-diagram-3"></i>
+            <span class="tooltip">结构</span>
+        </button>
+        <button class="btn" id="outlineBtn" title="大纲">
+            <i class="bi bi-list-ul"></i>
+            <span class="tooltip">大纲</span>
+        </button>
+        <button class="btn" id="settingsBtn" title="设置">
+            <i class="bi bi-gear"></i>
+            <span class="tooltip">设置</span>
+        </button>
+    </div>
+    
+    <!-- 顶部工具栏 -->
+    <div class="top-toolbar">
+        <!-- 左侧工具栏组 -->
+        <div class="top-toolbar-group">
+            <button class="btn" id="undoBtn" title="回退">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                <span class="tooltip">回退</span>
+            </button>
+            <button class="btn" id="redoBtn" title="前进">
+                <i class="bi bi-arrow-clockwise"></i>
+                <span class="tooltip">前进</span>
+            </button>
+            <button class="btn" id="formatBrushBtn" title="格式刷">
+                <i class="bi bi-brush"></i>
+                <span class="tooltip">格式刷</span>
+            </button>
+            <button class="btn" id="siblingNodeBtn" title="同级节点">
+                <i class="bi bi-node-plus"></i>
+                <span class="tooltip">同级节点</span>
+            </button>
+            <button class="btn" id="childNodeBtn" title="子节点">
+                <i class="bi bi-node-plus-fill"></i>
+                <span class="tooltip">子节点</span>
+            </button>
+            <button class="btn" id="deleteNodeBtn" title="删除节点">
+                <i class="bi bi-trash"></i>
+                <span class="tooltip">删除节点</span>
+            </button>
+            <button class="btn" id="imageBtn" title="图片">
+                <i class="bi bi-image"></i>
+                <span class="tooltip">图片</span>
+            </button>
+            <button class="btn" id="iconBtn" title="图标">
+                <i class="bi bi-emoji-smile"></i>
+                <span class="tooltip">图标</span>
+            </button>
+            <button class="btn" id="linkBtn" title="超链接">
+                <i class="bi bi-link"></i>
+                <span class="tooltip">超链接</span>
+            </button>
+            <button class="btn" id="noteBtn" title="备注">
+                <i class="bi bi-sticky"></i>
+                <span class="tooltip">备注</span>
+            </button>
+            <button class="btn" id="tagBtn" title="标签">
+                <i class="bi bi-tag"></i>
+                <span class="tooltip">标签</span>
+            </button>
+            <button class="btn" id="summaryBtn" title="概要">
+                <i class="bi bi-card-text"></i>
+                <span class="tooltip">概要</span>
+            </button>
+            <button class="btn" id="associativeLineBtn" title="关联线">
+                <i class="bi bi-arrow-left-right"></i>
+                <span class="tooltip">关联线</span>
+            </button>
+            <button class="btn" id="formulaBtn" title="公式">
+                <i class="bi bi-calculator"></i>
+                <span class="tooltip">公式</span>
+            </button>
+            <button class="btn" id="outerFrameBtn" title="外框">
+                <i class="bi bi-square"></i>
+                <span class="tooltip">外框</span>
+            </button>
+        </div>
+        
+        <!-- 右侧工具栏组 -->
+        <div class="top-toolbar-group">
+            <button class="btn" id="catalogBtn" title="目录">
+                <i class="bi bi-list-task"></i>
+                <span class="tooltip">目录</span>
+            </button>
+            <button class="btn" id="newBtn" title="新建">
+                <i class="bi bi-file-earmark-plus"></i>
+                <span class="tooltip">新建</span>
+            </button>
+            <button class="btn" id="openBtn" title="打开">
+                <i class="bi bi-folder2-open"></i>
+                <span class="tooltip">打开</span>
+            </button>
+            <button class="btn" id="saveAsBtn" title="另存为">
+                <i class="bi bi-save-fill"></i>
+                <span class="tooltip">另存为</span>
+            </button>
+            <button class="btn" id="importBtn" title="导入">
+                <i class="bi bi-upload"></i>
+                <span class="tooltip">导入</span>
+            </button>
+            <button class="btn" id="exportBtn" title="导出">
+                <i class="bi bi-download"></i>
+                <span class="tooltip">导出</span>
+            </button>
+        </div>
+    </div>
+    
+    <!-- 右下角工具栏 -->
+    <div class="bottom-right-toolbar">
+        <input type="text" class="search-box" id="searchBox" placeholder="查找文本...">
+        <button class="btn" id="rootNodeBtn" title="回到根节点">
+            <i class="bi bi-house"></i>
+            <span class="tooltip">回到根节点</span>
+        </button>
+        <button class="btn" id="zoomInBtn" title="放大">
+            <i class="bi bi-zoom-in"></i>
+            <span class="tooltip">放大</span>
+        </button>
+        <button class="btn" id="zoomOutBtn" title="缩小">
+            <i class="bi bi-zoom-out"></i>
+            <span class="tooltip">缩小</span>
+        </button>
+        <button class="btn" id="fitViewBtn" title="适应视图">
+            <i class="bi bi-aspect-ratio"></i>
+            <span class="tooltip">适应视图</span>
+        </button>
+        <button class="btn" id="resetViewBtn" title="重置">
+            <i class="bi bi-arrow-clockwise"></i>
+            <span class="tooltip">重置</span>
+        </button>
+    </div>
+    
+    <!-- JavaScript依赖 -->
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/axios.min.js' %}"></script>
+    <script src="{% static 'js/simpleMindMap.umd.min.js' %}"></script>
+    <script src="{% static 'js/simple-toast.js' %}"></script>
+    <script src="{% static 'js/bs-tools.js' %}"></script>
+    <script src="{% static 'js/top-bar.js' %}"></script>
+    <script src="{% static 'js/right-bar.js' %}"></script>
+    <script src="{% static 'js/bottom-bar.js' %}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

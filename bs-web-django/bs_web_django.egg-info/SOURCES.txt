@@ -1,0 +1,6 @@
+pyproject.toml
+bs_web_django.egg-info/PKG-INFO
+bs_web_django.egg-info/SOURCES.txt
+bs_web_django.egg-info/dependency_links.txt
+bs_web_django.egg-info/requires.txt
+bs_web_django.egg-info/top_level.txt

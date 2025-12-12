@@ -1,0 +1,156 @@
+{
+  "layout": "logicalStructure",
+  "root": {
+    "data": {
+      "text": "<p>根节点</p>",
+      "expand": true,
+      "isActive": false,
+      "uid": "8a2f0ac7-b83d-4116-a86d-b691bfac50e8",
+      "richText": true,
+      "imgMap": {}
+    },
+    "children": [
+      {
+        "data": {
+          "text": "<p>二级节点</p>",
+          "generalization": {
+            "text": "<p>概要</p>",
+            "expand": true,
+            "isActive": false,
+            "uid": "bfa1216d-10d6-492d-bf45-79641d39e8d4",
+            "richText": true
+          },
+          "expand": true,
+          "isActive": false,
+          "uid": "d0c38725-590b-4f06-84fc-04eb27e650a3",
+          "richText": true
+        },
+        "children": [
+          {
+            "data": {
+              "text": "<p>分支主题</p>",
+              "expand": true,
+              "isActive": false,
+              "uid": "23521699-def3-4bec-b77c-e0c8084cdc5f",
+              "richText": true
+            },
+            "children": []
+          },
+          {
+            "data": {
+              "text": "<p>分支主题</p>",
+              "expand": true,
+              "isActive": false,
+              "uid": "27e22efa-87e8-4b4a-825f-34b38268d82d",
+              "richText": true
+            },
+            "children": []
+          },
+          {
+            "data": {
+              "text": "<p><span>理想去年实验室</span></p>",
+              "richText": true,
+              "uid": "ddb16ced-1e22-460c-924b-222bc739e580",
+              "expand": true,
+              "isActive": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "data": {
+          "text": "<p>二级节点</p>",
+          "expand": true,
+          "richText": true,
+          "isActive": false,
+          "uid": "3df71cfd-ec2d-4416-bd93-39a59d4858ee"
+        },
+        "children": []
+      },
+      {
+        "data": {
+          "text": "<p>二级节点</p>",
+          "expand": true,
+          "richText": true,
+          "isActive": false,
+          "uid": "8b5b76d0-baf0-4df3-a71e-476ae086b414"
+        },
+        "children": [
+          {
+            "data": {
+              "text": "<p>分支主题</p>",
+              "uid": "0920cedd-a7a8-41bd-bc58-5cd338e7f713",
+              "expand": true,
+              "richText": true,
+              "isActive": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "data": {
+          "text": "<p>二级节点</p>",
+          "expand": true,
+          "richText": true,
+          "isActive": false,
+          "uid": "da518c45-1ea2-4960-a321-2a40bd8c2297"
+        },
+        "children": [
+          {
+            "data": {
+              "text": "<p>分支主题</p>",
+              "uid": "1e2489b9-16c8-4c2b-856f-17f24e3fc637",
+              "expand": true,
+              "richText": true,
+              "isActive": false
+            },
+            "children": [
+              {
+                "data": {
+                  "text": "<p>分支主题</p>",
+                  "uid": "0b18f489-d80d-4f5b-a22c-cb0d6e8cc59d",
+                  "expand": true,
+                  "richText": true,
+                  "isActive": false
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "smmVersion": "0.14.0-fix.1"
+  },
+  "theme": {
+    "template": "default",
+    "config": {}
+  },
+  "view": {
+    "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "shear": 0,
+      "rotate": 0,
+      "translateX": -274.24993896484375,
+      "translateY": -14.499980926513672,
+      "originX": 0,
+      "originY": 0,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "e": -274.24993896484375,
+      "f": -14.499980926513672
+    },
+    "state": {
+      "scale": 1,
+      "x": -274.24993896484375,
+      "y": -14.499980926513672,
+      "sx": -274.24993896484375,
+      "sy": -14.499980926513672
+    }
+  }
+}
