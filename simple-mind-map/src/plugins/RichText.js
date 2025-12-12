@@ -829,7 +829,7 @@ class RichText {
     data.resetRichText = true
     // 如果原本就是富文本，那么不能转换
     if (!oldIsRichText) {
-      data.text = htmlEscape(data.text)
+      data.text = htmlEscape(data.text || '')
     }
   }
 

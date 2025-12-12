@@ -130,3 +130,5 @@ jspm_packages/
 # 临时文件
 tmp/
 temp/
+
+**/saved_mindmaps/
