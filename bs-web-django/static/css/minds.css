@@ -158,6 +158,134 @@ body.dark-mode {
     opacity: 1;
 }
 
+/* 右侧工具栏浮动菜单 */
+.right-toolbar-float-menu {
+    position: fixed;
+    background: var(--toolbar-bg);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    z-index: 1001;
+    display: none;
+    min-width: 280px;
+    max-width: 400px;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.dark-mode .right-toolbar-float-menu {
+    background: var(--dark-toolbar-bg);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.right-toolbar-float-menu.show {
+    display: block;
+}
+
+.float-menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.dark-mode .float-menu-header {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+    background: rgba(38, 42, 46, 0.5);
+}
+
+.float-menu-header h6 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #495057;
+}
+
+.dark-mode .float-menu-header h6 {
+    color: #adb5bd;
+}
+
+.float-menu-close {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: #6c757d;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.float-menu-close:hover {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+}
+
+.float-menu-content {
+    padding: 16px;
+}
+
+.float-menu-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.dark-mode .float-menu-actions {
+    border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.float-menu-actions .btn {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: none;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+/* 定位右侧工具栏的浮动菜单 */
+.right-toolbar-float-menu[data-target="nodeStyleBtn"] {
+    right: 70px;
+    top: 10px;
+}
+
+.right-toolbar-float-menu[data-target="basicStyleBtn"] {
+    right: 70px;
+    top: 70px;
+}
+
+.right-toolbar-float-menu[data-target="themeBtn"] {
+    right: 70px;
+    top: 130px;
+}
+
+.right-toolbar-float-menu[data-target="structureBtn"] {
+    right: 70px;
+    top: 190px;
+}
+
+.right-toolbar-float-menu[data-target="outlineBtn"] {
+    right: 70px;
+    top: 250px;
+}
+
+.right-toolbar-float-menu[data-target="settingsBtn"] {
+    right: 70px;
+    top: 310px;
+}
+
 /* 顶部工具栏 */
 .top-toolbar {
     position: absolute;
@@ -196,19 +324,18 @@ body.dark-mode {
 }
 
 .top-toolbar .btn {
-    width: 36px;
-    height: 36px;
     border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
+    font-size: 14px;
     border: none;
     background: transparent;
     color: #495057;
     transition: all 0.2s;
     cursor: pointer;
     position: relative;
+    padding: 8px;
 }
 
 .dark-mode .top-toolbar .btn {
@@ -229,6 +356,31 @@ body.dark-mode {
     background: #007bff;
     color: white;
     box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+
+/* 顶部工具栏按钮内容布局 */
+.btn-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.btn-text {
+    font-size: 9px;
+    line-height: 1;
+    margin-top: 2px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.top-toolbar .btn i {
+    font-size: 16px;
 }
 
 .top-toolbar .btn .tooltip {

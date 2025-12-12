@@ -8,7 +8,7 @@ function initBottomToolbar() {
         return;
     }
     
-    console.log('初始化底部工具栏...');
+    // console.log('初始化底部工具栏...');
     
     // 绑定底部工具栏事件
     bindBottomToolbarEvents();
@@ -45,22 +45,30 @@ function initSearchFunction() {
 
 // 回到根节点
 function handleRootNode() {
-    const root = window.mindMap.getRoot();
-    if (root) {
-        // 1. 让根节点居中
-        window.mindMap.view.translateToCenter(root);
-        
-        // 2. 选中根节点
-        window.mindMap.selectNode(root);
-        window.selectedNode = root;
-        
-        // 3. 视图回到默认大小（100%缩放）
-        window.mindMap.view.setScale(1.0);
-        
-        // 更新缩放显示
-        updateZoomDisplay();
-        
-        window.toast.success('已回到根节点');
+    try {
+        // 获取根节点
+        const root = window.mindMap.renderer.root;
+        if (root) {
+            // 1. 让根节点居中
+            window.mindMap.view.translateToCenter(root);
+
+            // 2. 选中根节点
+            window.mindMap.selectNode(root);
+            window.selectedNode = root;
+
+            // 3. 视图回到默认大小（100%缩放）
+            window.mindMap.view.setScale(1.0);
+
+            // 更新缩放显示
+            updateZoomDisplay();
+
+            window.toast.success('已回到根节点');
+        } else {
+            window.toast.warning('无法获取根节点');
+        }
+    } catch (error) {
+        console.error('回到根节点失败:', error);
+        window.toast.error('回到根节点失败');
     }
 }
 
@@ -95,7 +103,7 @@ function updateZoomDisplay() {
     const zoomPercent = Math.round(scale * 100);
     
     // 可以在这里添加缩放百分比显示
-    console.log(`当前缩放: ${zoomPercent}%`);
+    // console.log(`当前缩放: ${zoomPercent}%`);
 }
 
 // ==================== 搜索功能函数 ====================
@@ -136,7 +144,7 @@ function performSearch() {
         return;
     }
     
-    console.log(`搜索: ${searchText}`);
+    // console.log(`搜索: ${searchText}`);
     
     // 执行搜索
     const results = window.mindMap.search(searchText);

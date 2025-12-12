@@ -8,7 +8,7 @@ function initTopToolbar() {
         return;
     }
     
-    console.log('初始化顶部工具栏...');
+    // console.log('初始化顶部工具栏...');
     
     // 绑定顶部工具栏事件
     bindTopToolbarEvents();
@@ -937,19 +937,33 @@ function exportAsSMM() {
 
 // 撤销
 function handleUndo() {
-    if (window.mindMap.command.canUndo()) {
-        window.mindMap.command.undo();
-    } else {
-        window.toast.warning('没有可撤销的操作');
+    try {
+        // 检查是否有历史记录可以撤销
+        if (window.mindMap.command.activeHistoryIndex > 0) {
+            window.mindMap.command.back();
+            window.toast.success('已撤销操作');
+        } else {
+            window.toast.warning('没有可撤销的操作');
+        }
+    } catch (error) {
+        console.error('撤销操作失败:', error);
+        window.toast.error('撤销操作失败');
     }
 }
 
 // 重做
 function handleRedo() {
-    if (window.mindMap.command.canRedo()) {
-        window.mindMap.command.redo();
-    } else {
-        window.toast.warning('没有可重做的操作');
+    try {
+        // 检查是否有历史记录可以重做
+        if (window.mindMap.command.activeHistoryIndex < window.mindMap.command.history.length - 1) {
+            window.mindMap.command.forward();
+            window.toast.success('已重做操作');
+        } else {
+            window.toast.warning('没有可重做的操作');
+        }
+    } catch (error) {
+        console.error('重做操作失败:', error);
+        window.toast.error('重做操作失败');
     }
 }
 
@@ -992,7 +1006,7 @@ function handleAddChildNode() {
 
 // 删除节点
 function handleDeleteNode() {
-    if (window.selectedNode && window.selectedNode.uid !== window.mindMap.getRoot().uid) {
+    if (window.selectedNode && window.selectedNode.uid !== window.mindMap.renderer.root.uid) {
         window.toast.confirm('确定要删除这个节点吗？')
             .then(confirmed => {
                 if (confirmed) {

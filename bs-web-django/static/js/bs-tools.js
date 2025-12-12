@@ -167,18 +167,19 @@ function bindToolbarEvents() {
     }
 
     // console.log('使用模块化工具栏初始化...');
-    
+
     // 初始化各工具栏模块
     if (window.topToolbar && typeof window.topToolbar.initTopToolbar === 'function') {
         window.topToolbar.initTopToolbar();
     } else {
         console.error('顶部工具栏模块未加载');
     }
-    
+
     if (window.rightToolbar && typeof window.rightToolbar.initRightToolbar === 'function') {
         window.rightToolbar.initRightToolbar();
     } else {
         console.error('右侧工具栏模块未加载');
+        console.log('window.rightToolbar:', window.rightToolbar);
     }
     
     if (window.bottomToolbar && typeof window.bottomToolbar.initBottomToolbar === 'function') {
@@ -247,8 +248,10 @@ function initPage() {
     const mindMapInstance = initMindMap('mindMapContainer');
 
     if (mindMapInstance) {
-        // 绑定工具栏事件
-        bindToolbarEvents();
+        // 延迟绑定工具栏事件，确保DOM完全加载
+        setTimeout(() => {
+            bindToolbarEvents();
+        }, 100);
         // console.log('思维导图页面初始化完成');
     } else {
         console.error('思维导图初始化失败');
