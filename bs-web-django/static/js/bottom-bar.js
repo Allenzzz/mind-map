@@ -26,19 +26,14 @@ function bindBottomToolbarEvents() {
     document.getElementById('fitViewBtn')?.addEventListener('click', handleFitView);
     document.getElementById('resetViewBtn')?.addEventListener('click', handleResetView);
     
-    // 搜索框
-    const searchBox = document.getElementById('searchBox');
-    if (searchBox) {
-        searchBox.addEventListener('keyup', handleSearchKeyup);
-        searchBox.addEventListener('focus', handleSearchFocus);
-        searchBox.addEventListener('blur', handleSearchBlur);
-    }
+    // 查找替换按钮
+    document.getElementById('searchReplaceBtn')?.addEventListener('click', toggleSearchReplacePanel);
 }
 
 // 初始化搜索功能
 function initSearchFunction() {
-    // 创建搜索结果面板
-    createSearchResultsPanel();
+    // 绑定查找替换面板事件
+    bindSearchReplaceEvents();
 }
 
 // ==================== 视图控制函数 ====================
@@ -186,41 +181,295 @@ function clearSearch() {
     }
 }
 
-// 创建搜索结果面板
-function createSearchResultsPanel() {
-    const panel = document.createElement('div');
-    panel.id = 'searchResultsPanel';
-    panel.className = 'search-results-panel';
-    panel.style.display = 'none';
-    panel.innerHTML = `
-        <div class="panel-header">
-            <h5>搜索结果</h5>
-            <button class="close-panel">&times;</button>
-        </div>
-        <div class="panel-content">
-            <div id="searchResultsList" class="search-results-list">
-                <!-- 搜索结果将通过JavaScript动态生成 -->
-            </div>
-            <div class="panel-actions">
-                <button id="prevResult" class="btn btn-sm btn-outline-primary">上一个</button>
-                <button id="nextResult" class="btn btn-sm btn-outline-primary">下一个</button>
-                <button id="closeResults" class="btn btn-sm btn-outline-secondary">关闭</button>
-            </div>
-        </div>
-    `;
-    
-    document.body.appendChild(panel);
-    
+// 绑定查找替换面板事件
+function bindSearchReplaceEvents() {
     // 绑定面板事件
-    panel.querySelector('.close-panel').addEventListener('click', () => {
+    const closeBtn = document.querySelector('.search-replace-close');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', hideSearchReplacePanel);
+    }
+    
+    // 绑定搜索相关事件
+    const findBtn = document.getElementById('findBtn');
+    if (findBtn) {
+        findBtn.addEventListener('click', performFind);
+    }
+    
+    const replaceOneBtn = document.getElementById('replaceOneBtn');
+    if (replaceOneBtn) {
+        replaceOneBtn.addEventListener('click', replaceCurrent);
+    }
+    
+    const replaceAllBtn = document.getElementById('replaceAllBtn');
+    if (replaceAllBtn) {
+        replaceAllBtn.addEventListener('click', replaceAll);
+    }
+    
+    const prevResultBtn = document.getElementById('prevResultBtn');
+    if (prevResultBtn) {
+        prevResultBtn.addEventListener('click', goToPrevResult);
+    }
+    
+    const nextResultBtn = document.getElementById('nextResultBtn');
+    if (nextResultBtn) {
+        nextResultBtn.addEventListener('click', goToNextResult);
+    }
+    
+    // 绑定输入框事件
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+        searchInput.addEventListener('keyup', handleSearchInputKeyup);
+    }
+    
+    // 点击外部关闭面板
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.search-replace-panel') && !e.target.closest('#searchReplaceBtn')) {
+            hideSearchReplacePanel();
+        }
+    });
+}
+
+// 切换查找替换面板显示/隐藏
+function toggleSearchReplacePanel() {
+    const panel = document.getElementById('searchReplacePanel');
+    if (panel && panel.style.display === 'block') {
+        hideSearchReplacePanel();
+    } else {
+        showSearchReplacePanel();
+    }
+}
+
+// 显示查找替换面板
+function showSearchReplacePanel() {
+    const panel = document.getElementById('searchReplacePanel');
+    if (panel) {
+        panel.style.display = 'block';
+        panel.classList.add('show');
+        
+        // 聚焦到搜索输入框
+        setTimeout(() => {
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.focus();
+            }
+        }, 100);
+    }
+}
+
+// 隐藏查找替换面板
+function hideSearchReplacePanel() {
+    const panel = document.getElementById('searchReplacePanel');
+    if (panel) {
         panel.style.display = 'none';
+        panel.classList.remove('show');
+        clearSearchResults();
+    }
+}
+
+// 处理搜索输入框按键
+function handleSearchInputKeyup(e) {
+    if (e.key === 'Enter') {
+        performFind();
+    } else if (e.key === 'Escape') {
+        hideSearchReplacePanel();
+    }
+}
+
+// 执行查找
+function performFind() {
+    const searchText = document.getElementById('searchInput').value.trim();
+    if (!searchText) {
+        clearSearchResults();
+        return;
+    }
+    
+    // 执行搜索
+    const results = window.mindMap.search(searchText);
+    
+    if (results.length === 0) {
+        showSearchResults([], searchText);
+        return;
+    }
+    
+    showSearchResults(results, searchText);
+}
+
+// 显示搜索结果
+function showSearchResults(results, searchText) {
+    const resultsDiv = document.getElementById('searchResults');
+    const navigator = document.getElementById('searchNavigator');
+    
+    // 更新结果数量
+    const totalResults = results.length;
+    const currentResult = totalResults > 0 ? 1 : 0;
+    
+    // 显示结果信息
+    if (totalResults === 0) {
+        resultsDiv.textContent = `未找到包含"${searchText}"的节点`;
+        resultsDiv.classList.add('show');
+        navigator.style.display = 'none';
+    } else {
+        resultsDiv.textContent = `找到 ${totalResults} 个匹配项`;
+        resultsDiv.classList.add('show');
+        navigator.style.display = 'flex';
+        
+        // 更新导航器
+        document.getElementById('currentResultIndex').textContent = currentResult;
+        document.getElementById('totalResults').textContent = totalResults;
+    }
+    
+    // 保存搜索结果
+    window.currentSearchResults = results;
+    window.currentSearchIndex = 0;
+    window.currentSearchText = searchText;
+    
+    // 跳转到第一个结果
+    if (results.length > 0) {
+        goToSearchResult(0);
+    }
+    
+    // 更新按钮状态
+    updateNavigationButtons();
+}
+
+// 清除搜索结果
+function clearSearchResults() {
+    const resultsDiv = document.getElementById('searchResults');
+    const navigator = document.getElementById('searchNavigator');
+    
+    resultsDiv.classList.remove('show');
+    navigator.style.display = 'none';
+    
+    window.currentSearchResults = null;
+    window.currentSearchIndex = 0;
+    window.currentSearchText = '';
+}
+
+// 跳转到指定搜索结果
+function goToSearchResult(index) {
+    if (!window.currentSearchResults || index < 0 || index >= window.currentSearchResults.length) {
+        return;
+    }
+    
+    const node = window.currentSearchResults[index];
+    if (node) {
+        try {
+            node.active();
+            window.selectedNode = node;
+            window.mindMap.view.fit();
+            
+            window.currentSearchIndex = index;
+            
+            // 更新导航器显示
+            document.getElementById('currentResultIndex').textContent = index + 1;
+            
+            // 更新按钮状态
+            updateNavigationButtons();
+        } catch (error) {
+            console.error('跳转搜索结果失败:', error);
+        }
+    }
+}
+
+// 跳转到上一个结果
+function goToPrevResult() {
+    if (!window.currentSearchResults || window.currentSearchResults.length === 0) {
+        return;
+    }
+    
+    let newIndex = window.currentSearchIndex - 1;
+    if (newIndex < 0) {
+        newIndex = window.currentSearchResults.length - 1;
+    }
+    
+    goToSearchResult(newIndex);
+}
+
+// 跳转到下一个结果
+function goToNextResult() {
+    if (!window.currentSearchResults || window.currentSearchResults.length === 0) {
+        return;
+    }
+    
+    let newIndex = window.currentSearchIndex + 1;
+    if (newIndex >= window.currentSearchResults.length) {
+        newIndex = 0;
+    }
+    
+    goToSearchResult(newIndex);
+}
+
+// 更新导航按钮状态
+function updateNavigationButtons() {
+    const prevBtn = document.getElementById('prevResultBtn');
+    const nextBtn = document.getElementById('nextResultBtn');
+    const replaceOneBtn = document.getElementById('replaceOneBtn');
+    const replaceAllBtn = document.getElementById('replaceAllBtn');
+    
+    const hasResults = window.currentSearchResults && window.currentSearchResults.length > 0;
+    
+    prevBtn.disabled = !hasResults;
+    nextBtn.disabled = !hasResults;
+    replaceOneBtn.disabled = !hasResults;
+    replaceAllBtn.disabled = !hasResults;
+}
+
+// 替换当前结果
+function replaceCurrent() {
+    if (!window.currentSearchResults || window.currentSearchResults.length === 0) {
+        return;
+    }
+    
+    const replaceText = document.getElementById('replaceInput').value;
+    const currentNode = window.currentSearchResults[window.currentSearchIndex];
+    
+    if (currentNode && currentNode.data) {
+        // 更新节点文本
+        currentNode.data.text = replaceText;
+        
+        // 触发重新渲染
+        window.mindMap.render();
+        
+        window.toast.success('已替换当前节点');
+        
+        // 移除当前结果并跳转到下一个
+        window.currentSearchResults.splice(window.currentSearchIndex, 1);
+        
+        if (window.currentSearchResults.length === 0) {
+            clearSearchResults();
+            window.toast.success('已替换所有匹配项');
+        } else {
+            if (window.currentSearchIndex >= window.currentSearchResults.length) {
+                window.currentSearchIndex = 0;
+            }
+            goToSearchResult(window.currentSearchIndex);
+        }
+    }
+}
+
+// 全部替换
+function replaceAll() {
+    if (!window.currentSearchResults || window.currentSearchResults.length === 0) {
+        return;
+    }
+    
+    const replaceText = document.getElementById('replaceInput').value;
+    const resultsCount = window.currentSearchResults.length;
+    
+    // 替换所有匹配节点
+    window.currentSearchResults.forEach(node => {
+        if (node && node.data) {
+            node.data.text = replaceText;
+        }
     });
     
-    document.getElementById('prevResult')?.addEventListener('click', showPrevResult);
-    document.getElementById('nextResult')?.addEventListener('click', showNextResult);
-    document.getElementById('closeResults')?.addEventListener('click', () => {
-        panel.style.display = 'none';
-    });
+    // 触发重新渲染
+    window.mindMap.render();
+    
+    // 清除搜索结果
+    clearSearchResults();
+    
+    window.toast.success(`已替换 ${resultsCount} 个节点`);
 }
 
 // 显示搜索结果

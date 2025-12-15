@@ -1,231 +1,223 @@
-// 右侧工具栏功能实现 - 简化版本
+// 右侧工具栏功能实现 - 统一面板版本
 // 依赖：mindMap, selectedNode 全局变量
 
 // 全局变量
-let currentOpenPanel = null;
-const panels = {};
+let currentOpenPanelId = null;
+const panelContents = {};
 
 // 初始化右侧工具栏
 function initRightToolbar() {
     // console.log('初始化右侧工具栏...');
     
-    // 创建所有面板
-    createAllPanels();
+    // 定义所有面板内容
+    definePanelContents();
     
     // 绑定事件
     bindEvents();
 }
 
-// 创建所有面板
-function createAllPanels() {
+// 定义所有面板内容
+function definePanelContents() {
     // 节点样式面板
-    panels.nodeStyle = createPanel('nodeStyle', '节点样式', `
-        <div class="style-group">
-            <label>字体大小</label>
-            <select id="nodeFontSize">
-                <option value="12">12px</option>
-                <option value="14" selected>14px</option>
-                <option value="16">16px</option>
-                <option value="18">18px</option>
-                <option value="20">20px</option>
-                <option value="24">24px</option>
-            </select>
-        </div>
-        <div class="style-group">
-            <label>字体颜色</label>
-            <input type="color" id="nodeFontColor" value="#333333">
-        </div>
-        <div class="style-group">
-            <label>背景颜色</label>
-            <input type="color" id="nodeBgColor" value="#ffffff">
-        </div>
-        <div class="style-group">
-            <label>边框颜色</label>
-            <input type="color" id="nodeBorderColor" value="#007bff">
-        </div>
-        <div class="style-group">
-            <label>边框宽度</label>
-            <input type="range" id="nodeBorderWidth" min="0" max="5" value="1">
-        </div>
-        <div class="style-group">
-            <label>边框样式</label>
-            <select id="nodeBorderStyle">
-                <option value="solid" selected>实线</option>
-                <option value="dashed">虚线</option>
-                <option value="dotted">点线</option>
-            </select>
-        </div>
-        <div class="float-menu-actions">
-            <button class="btn btn-primary apply-btn" data-panel="nodeStyle">应用</button>
-            <button class="btn btn-secondary reset-btn" data-panel="nodeStyle">重置</button>
-        </div>
-    `);
+    panelContents.nodeStyle = {
+        title: '节点样式',
+        content: `
+            <div class="style-group">
+                <label>字体大小</label>
+                <select id="nodeFontSize">
+                    <option value="12">12px</option>
+                    <option value="14" selected>14px</option>
+                    <option value="16">16px</option>
+                    <option value="18">18px</option>
+                    <option value="20">20px</option>
+                    <option value="24">24px</option>
+                </select>
+            </div>
+            <div class="style-group">
+                <label>字体颜色</label>
+                <input type="color" id="nodeFontColor" value="#333333">
+            </div>
+            <div class="style-group">
+                <label>背景颜色</label>
+                <input type="color" id="nodeBgColor" value="#ffffff">
+            </div>
+            <div class="style-group">
+                <label>边框颜色</label>
+                <input type="color" id="nodeBorderColor" value="#007bff">
+            </div>
+            <div class="style-group">
+                <label>边框宽度</label>
+                <input type="range" id="nodeBorderWidth" min="0" max="5" value="1">
+            </div>
+            <div class="style-group">
+                <label>边框样式</label>
+                <select id="nodeBorderStyle">
+                    <option value="solid" selected>实线</option>
+                    <option value="dashed">虚线</option>
+                    <option value="dotted">点线</option>
+                </select>
+            </div>
+            <div class="float-menu-actions">
+                <button class="btn btn-primary" id="applyNodeStyle">应用</button>
+                <button class="btn btn-secondary" id="resetNodeStyle">重置</button>
+            </div>
+        `
+    };
     
     // 基础样式面板
-    panels.basicStyle = createPanel('basicStyle', '基础样式', `
-        <div class="style-group">
-            <label>连线颜色</label>
-            <input type="color" id="lineColor" value="#666666">
-        </div>
-        <div class="style-group">
-            <label>连线宽度</label>
-            <input type="range" id="lineWidth" min="1" max="10" value="2">
-        </div>
-        <div class="style-group">
-            <label>连线样式</label>
-            <select id="lineStyle">
-                <option value="solid" selected>实线</option>
-                <option value="dashed">虚线</option>
-                <option value="dotted">点线</option>
-            </select>
-        </div>
-        <div class="style-group">
-            <label>背景颜色</label>
-            <input type="color" id="canvasBgColor" value="#f8f9fa">
-        </div>
-        <div class="float-menu-actions">
-            <button class="btn btn-primary apply-btn" data-panel="basicStyle">应用</button>
-            <button class="btn btn-secondary reset-btn" data-panel="basicStyle">重置</button>
-        </div>
-    `);
+    panelContents.basicStyle = {
+        title: '基础样式',
+        content: `
+            <div class="style-group">
+                <label>连线颜色</label>
+                <input type="color" id="lineColor" value="#666666">
+            </div>
+            <div class="style-group">
+                <label>连线宽度</label>
+                <input type="range" id="lineWidth" min="1" max="10" value="2">
+            </div>
+            <div class="style-group">
+                <label>连线样式</label>
+                <select id="lineStyle">
+                    <option value="solid" selected>实线</option>
+                    <option value="dashed">虚线</option>
+                    <option value="dotted">点线</option>
+                </select>
+            </div>
+            <div class="style-group">
+                <label>背景颜色</label>
+                <input type="color" id="canvasBgColor" value="#f8f9fa">
+            </div>
+            <div class="float-menu-actions">
+                <button class="btn btn-primary" id="applyBasicStyle">应用</button>
+                <button class="btn btn-secondary" id="resetBasicStyle">重置</button>
+            </div>
+        `
+    };
     
     // 主题面板
-    panels.theme = createPanel('theme', '主题选择', `
-        <div class="theme-grid">
-            <div class="theme-item" data-theme="default">
-                <div class="theme-preview" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
-                <div class="theme-name">默认主题</div>
+    panelContents.theme = {
+        title: '主题选择',
+        content: `
+            <div class="theme-grid">
+                <div class="theme-item" data-theme="default">
+                    <div class="theme-preview" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                    <div class="theme-name">默认主题</div>
+                </div>
+                <div class="theme-item" data-theme="dark">
+                    <div class="theme-preview" style="background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);"></div>
+                    <div class="theme-name">深色主题</div>
+                </div>
+                <div class="theme-item" data-theme="classic">
+                    <div class="theme-preview" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+                    <div class="theme-name">经典主题</div>
+                </div>
             </div>
-            <div class="theme-item" data-theme="dark">
-                <div class="theme-preview" style="background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);"></div>
-                <div class="theme-name">深色主题</div>
-            </div>
-            <div class="theme-item" data-theme="classic">
-                <div class="theme-preview" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
-                <div class="theme-name">经典主题</div>
-            </div>
-        </div>
-    `);
+        `
+    };
     
     // 结构面板
-    panels.structure = createPanel('structure', '结构选择', `
-        <div class="structure-grid">
-            <div class="structure-item" data-layout="logicalStructure">
-                <div class="structure-preview">
-                    <div class="structure-demo" style="display: flex; flex-direction: column; align-items: center;">
-                        <div style="width: 60px; height: 30px; background: #007bff; margin: 5px;"></div>
-                        <div style="display: flex;">
-                            <div style="width: 40px; height: 25px; background: #28a745; margin: 5px;"></div>
-                            <div style="width: 40px; height: 25px; background: #28a745; margin: 5px;"></div>
+    panelContents.structure = {
+        title: '结构选择',
+        content: `
+            <div class="structure-grid">
+                <div class="structure-item" data-layout="logicalStructure">
+                    <div class="structure-preview">
+                        <div class="structure-demo" style="display: flex; flex-direction: column; align-items: center;">
+                            <div style="width: 60px; height: 30px; background: #007bff; margin: 5px;"></div>
+                            <div style="display: flex;">
+                                <div style="width: 40px; height: 25px; background: #28a745; margin: 5px;"></div>
+                                <div style="width: 40px; height: 25px; background: #28a745; margin: 5px;"></div>
+                            </div>
                         </div>
                     </div>
+                    <div class="structure-name">逻辑结构图</div>
                 </div>
-                <div class="structure-name">逻辑结构图</div>
-            </div>
-            <div class="structure-item" data-layout="mindMap">
-                <div class="structure-preview">
-                    <div class="structure-demo" style="display: flex; justify-content: center; align-items: center;">
-                        <div style="width: 40px; height: 25px; background: #007bff; margin: 5px;"></div>
-                        <div style="width: 30px; height: 20px; background: #28a745; margin: 5px;"></div>
-                        <div style="width: 30px; height: 20px; background: #28a745; margin: 5px;"></div>
+                <div class="structure-item" data-layout="mindMap">
+                    <div class="structure-preview">
+                        <div class="structure-demo" style="display: flex; justify-content: center; align-items: center;">
+                            <div style="width: 40px; height: 25px; background: #007bff; margin: 5px;"></div>
+                            <div style="width: 30px; height: 20px; background: #28a745; margin: 5px;"></div>
+                            <div style="width: 30px; height: 20px; background: #28a745; margin: 5px;"></div>
+                        </div>
                     </div>
+                    <div class="structure-name">思维导图</div>
                 </div>
-                <div class="structure-name">思维导图</div>
             </div>
-        </div>
-    `);
+        `
+    };
     
     // 大纲面板
-    panels.outline = createPanel('outline', '大纲视图', `
-        <div id="outlineContent" class="outline-content">
-            <p class="text-muted">点击展开/收起按钮更新大纲</p>
-        </div>
-        <div class="float-menu-actions">
-            <button class="btn btn-outline-primary" id="expandAll">全部展开</button>
-            <button class="btn btn-outline-secondary" id="collapseAll">全部收起</button>
-        </div>
-    `);
+    panelContents.outline = {
+        title: '大纲视图',
+        content: `
+            <div id="outlineContent" class="outline-content">
+                <p class="text-muted">点击展开/收起按钮更新大纲</p>
+            </div>
+            <div class="float-menu-actions">
+                <button class="btn btn-outline-primary" id="expandAll">全部展开</button>
+                <button class="btn btn-outline-secondary" id="collapseAll">全部收起</button>
+            </div>
+        `
+    };
     
     // 设置面板
-    panels.settings = createPanel('settings', '设置', `
-        <div class="settings-group">
-            <h6>编辑器设置</h6>
-            <div class="setting-item">
-                <label>
-                    <input type="checkbox" id="enableAutoSave" checked>
-                    自动保存
-                </label>
+    panelContents.settings = {
+        title: '设置',
+        content: `
+            <div class="settings-group">
+                <h6>编辑器设置</h6>
+                <div class="setting-item">
+                    <label>
+                        <input type="checkbox" id="enableAutoSave" checked>
+                        自动保存
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <label>
+                        <input type="checkbox" id="enableHistory" checked>
+                        启用历史记录
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <label>
+                        <input type="checkbox" id="enableShortcuts" checked>
+                        启用快捷键
+                    </label>
+                </div>
             </div>
-            <div class="setting-item">
-                <label>
-                    <input type="checkbox" id="enableHistory" checked>
-                    启用历史记录
-                </label>
+            <div class="float-menu-actions">
+                <button class="btn btn-primary" id="saveSettings">保存设置</button>
+                <button class="btn btn-secondary" id="resetSettings">重置</button>
             </div>
-            <div class="setting-item">
-                <label>
-                    <input type="checkbox" id="enableShortcuts" checked>
-                    启用快捷键
-                </label>
-            </div>
-        </div>
-        <div class="float-menu-actions">
-            <button class="btn btn-primary" id="saveSettings">保存设置</button>
-            <button class="btn btn-secondary" id="resetSettings">重置</button>
-        </div>
-    `);
-}
-
-// 创建面板
-function createPanel(id, title, content) {
-    const panel = document.createElement('div');
-    panel.id = id + 'Panel';
-    panel.className = 'right-toolbar-float-menu';
-    panel.setAttribute('data-panel', id);
-    panel.style.display = 'none';
-    panel.style.width = '300px'; // 固定宽度300px
-    
-    panel.innerHTML = `
-        <div class="float-menu-header">
-            <h6>${title}</h6>
-            <button class="float-menu-close">&times;</button>
-        </div>
-        <div class="float-menu-content">
-            ${content}
-        </div>
-    `;
-    
-    document.body.appendChild(panel);
-    return panel;
+        `
+    };
 }
 
 // 绑定事件
 function bindEvents() {
-    // 使用事件委托绑定工具栏按钮点击事件
+    // 工具栏按钮点击事件
     document.addEventListener('click', function(e) {
         // 工具栏按钮点击
         if (e.target.closest('#nodeStyleBtn')) {
-            togglePanel('nodeStyle');
+            showPanel('nodeStyle');
         } else if (e.target.closest('#basicStyleBtn')) {
-            togglePanel('basicStyle');
+            showPanel('basicStyle');
         } else if (e.target.closest('#themeBtn')) {
-            togglePanel('theme');
+            showPanel('theme');
         } else if (e.target.closest('#structureBtn')) {
-            togglePanel('structure');
+            showPanel('structure');
         } else if (e.target.closest('#outlineBtn')) {
-            togglePanel('outline');
+            showPanel('outline');
             updateOutlineContent();
         } else if (e.target.closest('#settingsBtn')) {
-            togglePanel('settings');
+            showPanel('settings');
             loadSettings();
         }
         
-        // 关闭按钮点击
-        if (e.target.classList.contains('float-menu-close')) {
-            const panel = e.target.closest('.right-toolbar-float-menu');
-            if (panel) {
-                hidePanel(panel.getAttribute('data-panel'));
-            }
+        // 面板关闭按钮点击
+        if (e.target.id === 'panelCloseBtn') {
+            hidePanel();
         }
         
         // 主题项点击
@@ -233,7 +225,7 @@ function bindEvents() {
             const themeItem = e.target.closest('.theme-item');
             const theme = themeItem.getAttribute('data-theme');
             applyTheme(theme);
-            hidePanel('theme');
+            hidePanel();
         }
         
         // 结构项点击
@@ -241,27 +233,27 @@ function bindEvents() {
             const structureItem = e.target.closest('.structure-item');
             const layout = structureItem.getAttribute('data-layout');
             applyStructure(layout);
-            hidePanel('structure');
+            hidePanel();
         }
         
-        // 应用按钮点击
-        if (e.target.classList.contains('apply-btn')) {
-            const panelId = e.target.getAttribute('data-panel');
-            if (panelId === 'nodeStyle') {
-                applyNodeStyle();
-            } else if (panelId === 'basicStyle') {
-                applyBasicStyle();
-            }
+        // 节点样式应用按钮点击
+        if (e.target.id === 'applyNodeStyle') {
+            applyNodeStyle();
         }
         
-        // 重置按钮点击
-        if (e.target.classList.contains('reset-btn')) {
-            const panelId = e.target.getAttribute('data-panel');
-            if (panelId === 'nodeStyle') {
-                resetNodeStyle();
-            } else if (panelId === 'basicStyle') {
-                resetBasicStyle();
-            }
+        // 节点样式重置按钮点击
+        if (e.target.id === 'resetNodeStyle') {
+            resetNodeStyle();
+        }
+        
+        // 基础样式应用按钮点击
+        if (e.target.id === 'applyBasicStyle') {
+            applyBasicStyle();
+        }
+        
+        // 基础样式重置按钮点击
+        if (e.target.id === 'resetBasicStyle') {
+            resetBasicStyle();
         }
         
         // 大纲按钮点击
@@ -281,101 +273,117 @@ function bindEvents() {
     
     // 点击外部关闭面板
     document.addEventListener('click', function(e) {
-        if (!e.target.closest('.right-toolbar-float-menu') && 
-            !e.target.closest('.right-center-toolbar .btn')) {
-            hideAllPanels();
+        const panel = document.getElementById('rightUnifiedPanel');
+        const isClickInsidePanel = e.target.closest('#rightUnifiedPanel');
+        const isClickOnToolbar = e.target.closest('.right-center-toolbar .btn');
+        
+        if (!isClickInsidePanel && !isClickOnToolbar && panel && panel.style.display !== 'none') {
+            hidePanel();
         }
     });
-}
-
-// 切换面板显示/隐藏
-function togglePanel(panelId) {
-    if (currentOpenPanel === panelId) {
-        hidePanel(panelId);
-    } else {
-        showPanel(panelId);
-    }
 }
 
 // 显示面板
 function showPanel(panelId) {
-    // 隐藏当前打开的面板
-    if (currentOpenPanel) {
-        hidePanel(currentOpenPanel);
+    const panel = document.getElementById('rightUnifiedPanel');
+    const titleEl = document.getElementById('panelTitle');
+    const contentEl = document.getElementById('panelContent');
+    
+    if (!panel || !titleEl || !contentEl) {
+        console.error('统一面板元素未找到');
+        return;
     }
     
-    // 显示新面板
-    const panel = panels[panelId];
-    if (panel) {
-        // 获取对应的工具栏按钮
-        const buttonId = panelId + 'Btn';
-        const button = document.getElementById(buttonId);
-        
-        if (button) {
-            // 获取按钮位置
-            const buttonRect = button.getBoundingClientRect();
-            
-            // 设置面板位置 - 在按钮左侧，间隔20px
-            panel.style.position = 'fixed';
-            panel.style.right = (window.innerWidth - buttonRect.left + 20) + 'px';
-            panel.style.top = buttonRect.top + 'px';
-            
-            // 移动工具栏按钮到左侧（与面板一起）
-            const toolbar = document.querySelector('.right-center-toolbar');
-            if (toolbar) {
-                // 固定面板宽度300px
-                const panelWidth = 300;
-                // 获取当前工具栏的原始位置（从CSS或默认值）
-                const originalRight = 20; // CSS中定义的原始位置
-                // 计算当前应该移动到的位置
-                const targetRight = originalRight + panelWidth + 20;
-                toolbar.style.transition = 'right 0.3s ease';
-                toolbar.style.right = targetRight + 'px';
-            }
-        } else {
-            // 如果找不到按钮，使用默认位置
-            panel.style.right = '70px';
-            panel.style.top = '10px';
-        }
-        
-        panel.style.display = 'block';
-        setTimeout(() => {
-            panel.classList.add('show');
-        }, 10);
-        currentOpenPanel = panelId;
+    // 如果是同一个面板，直接隐藏
+    if (currentOpenPanelId === panelId) {
+        hidePanel();
+        return;
     }
+    
+    const panelData = panelContents[panelId];
+    if (!panelData) {
+        console.error('面板内容未定义:', panelId);
+        return;
+    }
+    
+    // 重置面板位置样式，确保位置计算准确
+    panel.style.position = 'fixed';
+    panel.style.right = '';
+    panel.style.left = '';
+    panel.style.top = '';
+    panel.style.bottom = '';
+    
+    // 更新面板内容
+    titleEl.textContent = panelData.title;
+    contentEl.innerHTML = panelData.content;
+    
+    // 获取对应的工具栏按钮
+    const buttonId = panelId + 'Btn';
+    const button = document.getElementById(buttonId);
+    
+    if (button) {
+        // 获取按钮位置
+        const buttonRect = button.getBoundingClientRect();
+        
+        // 设置面板位置 - 右侧居中
+        const panelRight = 20; // 固定距离右侧边缘的距离
+        const panelHeight = 400; // 面板预估高度
+        const viewportHeight = window.innerHeight;
+        const centeredTop = (viewportHeight - panelHeight) / 2;
+        
+        panel.style.right = panelRight + 'px';
+        panel.style.top = centeredTop + 'px';
+        
+        // 移动工具栏按钮到左侧（与面板一起）
+        const toolbar = document.querySelector('.right-center-toolbar');
+        if (toolbar) {
+            // 固定面板宽度300px
+            const panelWidth = 300;
+            // 获取当前工具栏的原始位置（从CSS或默认值）
+            const originalRight = 20; // CSS中定义的原始位置
+            // 计算当前应该移动到的位置
+            const targetRight = originalRight + panelWidth + 20;
+            toolbar.style.transition = 'right 0.3s ease';
+            toolbar.style.right = targetRight + 'px';
+        }
+    } else {
+        // 如果找不到按钮，使用默认位置
+        panel.style.right = '20px';
+        panel.style.top = '50%';
+        panel.style.transform = 'translateY(-50%)';
+    }
+    
+    // 显示面板
+    panel.style.display = 'block';
+    setTimeout(() => {
+        panel.classList.add('show');
+    }, 10);
+    
+    currentOpenPanelId = panelId;
 }
 
 // 隐藏面板
-function hidePanel(panelId) {
-    const panel = panels[panelId];
-    if (panel) {
-        panel.classList.remove('show');
-        setTimeout(() => {
-            panel.style.display = 'none';
-            
-            // 恢复工具栏按钮位置
-            const toolbar = document.querySelector('.right-center-toolbar');
-            if (toolbar) {
-                // 固定面板宽度300px
-                const panelWidth = 300;
-                // 恢复原始位置
-                const originalRight = 20; // CSS中定义的原始位置
-                toolbar.style.transition = 'right 0.3s ease';
-                toolbar.style.right = originalRight + 'px';
-            }
-        }, 300);
-        if (currentOpenPanel === panelId) {
-            currentOpenPanel = null;
+function hidePanel() {
+    const panel = document.getElementById('rightUnifiedPanel');
+    if (!panel) return;
+    
+    panel.classList.remove('show');
+    setTimeout(() => {
+        panel.style.display = 'none';
+        panel.style.right = '20px'; // 重置面板位置
+        panel.style.top = '10px'; // 重置面板位置
+        
+        // 恢复工具栏按钮位置
+        const toolbar = document.querySelector('.right-center-toolbar');
+        if (toolbar) {
+            // 恢复原始位置
+            const originalRight = 20; // CSS中定义的原始位置
+            toolbar.style.transition = 'right 0.3s ease';
+            toolbar.style.right = originalRight + 'px';
         }
-    }
-}
-
-// 隐藏所有面板
-function hideAllPanels() {
-    Object.keys(panels).forEach(panelId => {
-        hidePanel(panelId);
-    });
+    }, 300);
+    
+    currentOpenPanelId = null;
 }
 
 // ==================== 功能函数 ====================

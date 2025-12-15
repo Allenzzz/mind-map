@@ -255,35 +255,13 @@ body.dark-mode {
     transition: all 0.2s;
 }
 
-/* 定位右侧工具栏的浮动菜单 */
-.right-toolbar-float-menu[data-target="nodeStyleBtn"] {
-    right: 70px;
-    top: 10px;
-}
-
-.right-toolbar-float-menu[data-target="basicStyleBtn"] {
-    right: 70px;
-    top: 70px;
-}
-
-.right-toolbar-float-menu[data-target="themeBtn"] {
-    right: 70px;
-    top: 130px;
-}
-
-.right-toolbar-float-menu[data-target="structureBtn"] {
-    right: 70px;
-    top: 190px;
-}
-
-.right-toolbar-float-menu[data-target="outlineBtn"] {
-    right: 70px;
-    top: 250px;
-}
-
-.right-toolbar-float-menu[data-target="settingsBtn"] {
-    right: 70px;
-    top: 310px;
+/* 统一的右侧面板样式 */
+#rightUnifiedPanel {
+    position: fixed;
+    z-index: 1001;
+    width: 300px;
+    max-height: 80vh;
+    overflow-y: auto;
 }
 
 /* 顶部工具栏 */
@@ -547,28 +525,282 @@ body.dark-mode {
         font-size: 18px;
     }
     
-    .search-box {
-        width: 160px;
+/* 查找替换面板样式 */
+.search-replace-panel {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    width: calc(36px * 6 + 8px * 5 + 24px); /* 底部菜单宽度：6个按钮 + 5个间隔 + 左右边距 */
+    height: calc((36px * 6 + 8px * 5 + 24px) * 1.5); /* 高度为宽度的1.5倍 */
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    display: none;
+    overflow-y: auto;
+}
+
+.dark-mode .search-replace-panel {
+    background: #2d3748;
+    border: 1px solid #4a5568;
+}
+
+.search-replace-panel.show {
+    display: block;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
 
-@media (max-width: 768px) {
-    .right-center-toolbar {
-        display: none;
-    }
-    
-    .top-toolbar {
-        flex-direction: column;
-        width: 90%;
-        top: 10px;
-    }
-    
-    .top-toolbar-group {
-        border-right: none;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-        padding-bottom: 8px;
-        margin-bottom: 8px;
-    }
+.search-replace-header {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid #e9ecef;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dark-mode .search-replace-header {
+    border-bottom-color: #4a5568;
+}
+
+.search-replace-header h6 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.dark-mode .search-replace-header h6 {
+    color: #f7fafc;
+}
+
+.search-replace-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #6c757d;
+    cursor: pointer;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.search-replace-close:hover {
+    background: #f8f9fa;
+    color: #495057;
+}
+
+.dark-mode .search-replace-close:hover {
+    background: #4a5568;
+    color: #f7fafc;
+}
+
+.search-replace-content {
+    padding: 16px 20px;
+}
+
+.search-replace-group {
+    margin-bottom: 16px;
+}
+
+.search-replace-group:last-child {
+    margin-bottom: 0;
+}
+
+.search-replace-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #495057;
+}
+
+.dark-mode .search-replace-label {
+    color: #cbd5e0;
+}
+
+.search-replace-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.dark-mode .search-replace-input {
+    background: #2d3748;
+    border-color: #4a5568;
+    color: #f7fafc;
+}
+
+.search-replace-input:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.search-replace-options {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.search-replace-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #6c757d;
+    cursor: pointer;
+}
+
+.dark-mode .search-replace-checkbox {
+    color: #a0aec0;
+}
+
+.search-replace-checkbox input[type="checkbox"] {
+    margin: 0;
+    cursor: pointer;
+}
+
+.search-replace-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.search-replace-btn {
+    flex: 1;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.search-replace-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.search-replace-btn-primary {
+    background: #007bff;
+    color: white;
+}
+
+.search-replace-btn-primary:hover:not(:disabled) {
+    background: #0056b3;
+}
+
+.search-replace-btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.search-replace-btn-secondary:hover:not(:disabled) {
+    background: #545b62;
+}
+
+.search-replace-btn-outline {
+    background: transparent;
+    color: #007bff;
+    border: 1px solid #007bff;
+}
+
+.search-replace-btn-outline:hover:not(:disabled) {
+    background: #007bff;
+    color: white;
+}
+
+.search-replace-results {
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #6c757d;
+    display: none;
+}
+
+.dark-mode .search-replace-results {
+    background: #2d3748;
+    color: #a0aec0;
+}
+
+.search-replace-results.show {
+    display: block;
+}
+
+.search-replace-navigator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.dark-mode .search-replace-navigator {
+    background: #2d3748;
+}
+
+.search-replace-nav-btn {
+    padding: 4px 8px;
+    border: 1px solid #ced4da;
+    background: white;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.dark-mode .search-replace-nav-btn {
+    background: #2d3748;
+    border-color: #4a5568;
+    color: #f7fafc;
+}
+
+.search-replace-nav-btn:hover:not(:disabled) {
+    background: #e9ecef;
+}
+
+.dark-mode .search-replace-nav-btn:hover:not(:disabled) {
+    background: #4a5568;
+}
+
+.search-replace-nav-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.search-replace-count {
+    color: #6c757d;
+    font-size: 11px;
+}
+
+.dark-mode .search-replace-count {
+    color: #a0aec0;
+}
     
     .dark-mode .top-toolbar-group {
         border-bottom-color: rgba(255, 255, 255, 0.1);
