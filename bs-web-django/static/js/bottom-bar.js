@@ -49,15 +49,12 @@ function handleRootNode() {
         // 获取根节点
         const root = window.mindMap.renderer.root;
         if (root) {
-            // 1. 让根节点居中
-            window.mindMap.view.translateToCenter(root);
-
-            // 2. 选中根节点
-            window.mindMap.selectNode(root);
+            // 使用SimpleMindMap的fit方法来自适应根节点
+            window.mindMap.view.fit();
+            
+            // 选中根节点 - 使用节点的active()方法
+            root.active();
             window.selectedNode = root;
-
-            // 3. 视图回到默认大小（100%缩放）
-            window.mindMap.view.setScale(1.0);
 
             // 更新缩放显示
             updateZoomDisplay();
@@ -159,8 +156,19 @@ function performSearch() {
     
     // 聚焦到第一个结果
     if (results.length > 0) {
-        window.mindMap.view.translateToCenter(results[0]);
-        window.selectedNode = results[0];
+        // 使用SimpleMindMap的内置方法来聚焦节点
+        try {
+            // 先选中节点 - 使用节点的active()方法
+            results[0].active();
+            window.selectedNode = results[0];
+            
+            // 然后使用fit方法适应视图
+            window.mindMap.view.fit();
+        } catch (error) {
+            console.error('聚焦搜索结果失败:', error);
+            // 如果fit方法失败，尝试使用其他方法
+            window.selectedNode = results[0];
+        }
     }
 }
 
@@ -323,10 +331,23 @@ function gotoSearchResult(index) {
     
     const node = window.currentSearchResults[index];
     if (node) {
-        window.mindMap.view.translateToCenter(node);
-        window.selectedNode = node;
-        highlightCurrentResult(index);
-        window.currentSearchIndex = index;
+        try {
+            // 使用SimpleMindMap的内置方法来聚焦节点
+            node.active();
+            window.selectedNode = node;
+            
+            // 使用fit方法适应视图
+            window.mindMap.view.fit();
+            
+            highlightCurrentResult(index);
+            window.currentSearchIndex = index;
+        } catch (error) {
+            console.error('跳转搜索结果失败:', error);
+            // 如果fit方法失败，至少选中节点
+            window.selectedNode = node;
+            highlightCurrentResult(index);
+            window.currentSearchIndex = index;
+        }
     }
 }
 
@@ -453,14 +474,23 @@ function zoomToSelection() {
         return;
     }
     
-    window.mindMap.view.translateToCenter(window.selectedNode);
-    window.mindMap.view.setScale(1.5); // 放大到150%
-    
-    // 更新缩放控制面板
-    document.getElementById('zoomSlider').value = 150;
-    document.getElementById('zoomPercent').textContent = '150%';
-    
-    window.toast.success('已缩放到选中节点');
+    try {
+        // 使用SimpleMindMap的内置方法来聚焦节点
+        // 先使用fit方法适应视图，然后放大
+        window.mindMap.view.fit();
+        
+        // 然后放大到150%
+        window.mindMap.view.setScale(1.5);
+        
+        // 更新缩放控制面板
+        document.getElementById('zoomSlider').value = 150;
+        document.getElementById('zoomPercent').textContent = '150%';
+        
+        window.toast.success('已缩放到选中节点');
+    } catch (error) {
+        console.error('缩放到选中节点失败:', error);
+        window.toast.error('缩放到选中节点失败');
+    }
 }
 
 // 适应画布
