@@ -46,6 +46,51 @@ function bindTopToolbarEvents() {
     document.getElementById('formulaBtn')?.addEventListener('click', handleAddFormula);
     document.getElementById('outerFrameBtn')?.addEventListener('click', handleAddOuterFrame);
     document.getElementById('catalogBtn')?.addEventListener('click', handleShowCatalog);
+    
+    // 绑定思维导图选择事件
+    if (mindMap) {
+        mindMap.on('node_active', updateNodeOperationButtons);
+        mindMap.on('node_unactive', updateNodeOperationButtons);
+    }
+    
+    // 初始化按钮状态
+    updateNodeOperationButtons();
+}
+
+// 更新节点操作按钮状态
+function updateNodeOperationButtons() {
+    const hasSelectedNode = window.selectedNode !== null && window.selectedNode !== undefined;
+    
+    // 需要选中节点的按钮列表
+    const nodeRequiredButtons = [
+        'formatBrushBtn',
+        'siblingNodeBtn',
+        'childNodeBtn', 
+        'deleteNodeBtn',
+        'imageBtn',
+        'iconBtn',
+        'linkBtn',
+        'noteBtn',
+        'tagBtn',
+        'summaryBtn',
+        'associativeLineBtn',
+        'formulaBtn',
+        'outerFrameBtn'
+    ];
+    
+    // 更新按钮状态
+    nodeRequiredButtons.forEach(btnId => {
+        const button = document.getElementById(btnId);
+        if (button) {
+            if (hasSelectedNode) {
+                button.classList.remove('disabled');
+                button.disabled = false;
+            } else {
+                button.classList.add('disabled');
+                button.disabled = true;
+            }
+        }
+    });
 }
 
 // ==================== 文件操作函数 ====================
@@ -992,7 +1037,7 @@ function handleAddSiblingNode() {
 // 添加子节点
 function handleAddChildNode() {
     if (window.selectedNode) {
-        window.mindMap.execCommand('INSERT_NODE', 'child', window.selectedNode, {
+        window.mindMap.execCommand('INSERT_CHILD_NODE', 'child', window.selectedNode, {
             data: { 
                 text: '子节点',
                 fontSize: 14,
@@ -1081,20 +1126,20 @@ function handleAddSummary() {
         window.toast.warning('请先选择一个节点');
         return;
     }
-    
-    const summary = prompt('请输入概要内容：');
+
+    const summary = '概要';
     if (summary) {
         window.mindMap.execCommand('SET_NODE_GENERALIZATION', window.selectedNode, {
             text: summary,
             expand: true
         });
-        window.toast.success('概要已添加');
+        // 这里需要渲染到画布
     }
 }
 
 // 添加关联线
 function handleAddAssociativeLine() {
-    window.toast.info('关联线功能将在后续版本实现');
+    // window.mindMap.
 }
 
 // 添加公式

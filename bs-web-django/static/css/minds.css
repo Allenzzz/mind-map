@@ -386,6 +386,30 @@ body.dark-mode {
     opacity: 1;
 }
 
+/* 顶部工具栏按钮禁用状态 */
+.top-toolbar .btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.top-toolbar .btn.disabled:hover {
+    background: transparent;
+    color: #6c757d;
+    transform: none;
+}
+
+.dark-mode .top-toolbar .btn.disabled {
+    opacity: 0.4;
+    color: #495057;
+}
+
+.dark-mode .top-toolbar .btn.disabled:hover {
+    background: transparent;
+    color: #495057;
+    transform: none;
+}
+
 /* 右下角工具栏 */
 .bottom-right-toolbar {
     position: absolute;
