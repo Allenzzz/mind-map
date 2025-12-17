@@ -1080,7 +1080,13 @@ function handleAddImage() {
 
 // 添加图标
 function handleAddIcon() {
-    window.toast.info('图标功能将在后续版本实现');
+    if (!window.selectedNode) {
+        window.toast.warning('请先选择一个节点');
+        return;
+    }
+    
+    // 显示图标设置panel
+    showIconPanel();
 }
 
 // 添加超链接
@@ -1205,29 +1211,611 @@ function handleShowCatalog() {
     window.toast.info('目录功能将在后续版本实现');
 }
 
+// ==================== 图标功能函数 ====================
+
+// 显示图标设置panel
+function showIconPanel() {
+    let panel = document.getElementById('iconPanel');
+    if (!panel) {
+        panel = createIconPanel();
+    }
+    
+    // 重置选择状态
+    panel.querySelectorAll('.icon-category').forEach(category => {
+        category.classList.remove('active');
+    });
+    
+    // 重置图标选择状态
+    panel.querySelectorAll('.icon-item').forEach(item => {
+        item.classList.remove('selected');
+    });
+    
+    // 显示面板
+    panel.style.display = 'block';
+    
+    // 调整右侧工具栏位置
+    adjustRightToolbarForIconPanel();
+}
+
+// 创建图标设置panel
+function createIconPanel() {
+    const panel = document.createElement('div');
+    panel.id = 'iconPanel';
+    panel.className = 'icon-panel style-panel';
+
+    // 获取图标数据
+    const iconData = getIconData();
+    
+    // 构建panel内容
+    let panelHTML = `
+        <div class="panel-header">
+            <h5>选择图标</h5>
+            <button class="close-panel">&times;</button>
+        </div>
+        <div class="panel-content">
+    `;
+    
+    // 按分类顺序添加所有图标
+    iconData.forEach((category, index) => {
+        panelHTML += `
+            <div class="icon-category-section">
+                <h6 class="icon-category-title">${category.name}</h6>
+                <div class="icon-list">
+        `;
+        
+        category.list.forEach((icon, iconIndex) => {
+            panelHTML += `
+                <div class="icon-item" data-type="${category.type}" data-name="${icon.name}" title="${icon.name}">
+                    <div class="icon-preview">${icon.icon}</div>
+                </div>
+            `;
+        });
+        
+        panelHTML += `
+                </div>
+            </div>
+        `;
+    });
+    
+    panelHTML += `
+        </div>
+    `;
+    
+    panel.innerHTML = panelHTML;
+    document.body.appendChild(panel);
+    
+    // 绑定面板事件
+    panel.querySelector('.close-panel').addEventListener('click', () => {
+        hideIconPanel();
+    });
+    
+    // 绑定图标点击事件
+    panel.querySelectorAll('.icon-item').forEach(item => {
+        item.addEventListener('click', function() {
+            const type = this.getAttribute('data-type');
+            const name = this.getAttribute('data-name');
+            
+            // 添加图标到节点
+            addIconToNode(type, name);
+            
+            // 隐藏面板
+            hideIconPanel();
+        });
+    });
+    
+    // 点击面板外部关闭
+    panel.addEventListener('click', (e) => {
+        if (e.target === panel) {
+            hideIconPanel();
+        }
+    });
+    
+    return panel;
+}
+
+// 获取图标数据
+function getIconData() {
+    // 尝试从SimpleMindMap库中获取图标数据
+    try {
+        // 方法1: 从window.SimpleMindMap获取
+        if (window.SimpleMindMap && window.SimpleMindMap.svg && window.SimpleMindMap.svg.icons) {
+            const iconsModule = window.SimpleMindMap.svg.icons;
+            if (iconsModule.nodeIconList) {
+                return iconsModule.nodeIconList;
+            }
+        }
+        
+        // 方法2: 从window.mindMap获取
+        if (window.mindMap && window.mindMap.constructor && window.mindMap.constructor.svg) {
+            const iconsModule = window.mindMap.constructor.svg.icons;
+            if (iconsModule && iconsModule.nodeIconList) {
+                return iconsModule.nodeIconList;
+            }
+        }
+        
+        // 方法3: 直接访问全局变量（如果SimpleMindMap库已经加载了图标模块）
+        if (window.nodeIconList) {
+            return window.nodeIconList;
+        }
+        
+        // 方法4: 尝试动态导入（如果支持ES模块）
+        if (typeof SimpleMindMap !== 'undefined' && SimpleMindMap.svg && SimpleMindMap.svg.icons) {
+            return SimpleMindMap.svg.icons.nodeIconList || [];
+        }
+        
+        console.warn('无法从SimpleMindMap获取图标数据，使用备用数据');
+    } catch (error) {
+        console.error('获取图标数据失败:', error);
+    }
+    
+    // 备用方案：使用硬编码的emoji图标
+    return [
+        {
+            name: '优先级图标',
+            type: 'priority',
+            list: [
+                { name: '1', icon: '1️⃣' },
+                { name: '2', icon: '2️⃣' },
+                { name: '3', icon: '3️⃣' },
+                { name: '4', icon: '4️⃣' },
+                { name: '5', icon: '5️⃣' },
+                { name: '6', icon: '6️⃣' },
+                { name: '7', icon: '7️⃣' },
+                { name: '8', icon: '8️⃣' },
+                { name: '9', icon: '9️⃣' },
+                { name: '10', icon: '🔟' }
+            ]
+        },
+        {
+            name: '进度图标',
+            type: 'progress',
+            list: [
+                { name: '1', icon: '⭕' },
+                { name: '2', icon: '🟢' },
+                { name: '3', icon: '🟡' },
+                { name: '4', icon: '🔴' },
+                { name: '5', icon: '✅' },
+                { name: '6', icon: '❌' },
+                { name: '7', icon: '⚠️' },
+                { name: '8', icon: '⭐' }
+            ]
+        },
+        {
+            name: '表情图标',
+            type: 'expression',
+            list: [
+                { name: '1', icon: '😀' },
+                { name: '2', icon: '😃' },
+                { name: '3', icon: '😄' },
+                { name: '4', icon: '😁' },
+                { name: '5', icon: '😆' },
+                { name: '6', icon: '😅' },
+                { name: '7', icon: '😂' },
+                { name: '8', icon: '🤣' },
+                { name: '9', icon: '😊' },
+                { name: '10', icon: '😇' },
+                { name: '11', icon: '🙂' },
+                { name: '12', icon: '🙃' },
+                { name: '13', icon: '😉' },
+                { name: '14', icon: '😌' },
+                { name: '15', icon: '😍' },
+                { name: '16', icon: '🥰' },
+                { name: '17', icon: '😘' },
+                { name: '18', icon: '😗' },
+                { name: '19', icon: '😙' },
+                { name: '20', icon: '😚' }
+            ]
+        },
+        {
+            name: '标记图标',
+            type: 'sign',
+            list: [
+                { name: '1', icon: '📍' },
+                { name: '2', icon: '📌' },
+                { name: '3', icon: '🔖' },
+                { name: '4', icon: '🏷️' },
+                { name: '5', icon: '🎯' },
+                { name: '6', icon: '⭐' },
+                { name: '7', icon: '🌟' },
+                { name: '8', icon: '✨' },
+                { name: '9', icon: '💫' },
+                { name: '10', icon: '🔥' },
+                { name: '11', icon: '💥' },
+                { name: '12', icon: '💯' },
+                { name: '13', icon: '✅' },
+                { name: '14', icon: '❌' },
+                { name: '15', icon: '⚠️' },
+                { name: '16', icon: '🚫' },
+                { name: '17', icon: '⛔' },
+                { name: '18', icon: '🔄' },
+                { name: '19', icon: '🔃' },
+                { name: '20', icon: '🔼' },
+                { name: '21', icon: '🔽' },
+                { name: '22', icon: '⏫' },
+                { name: '23', icon: '⏬' }
+            ]
+        }
+    ];
+}
+
+// 添加图标到节点
+function addIconToNode(type, name) {
+    if (!window.selectedNode) {
+        window.toast.warning('请先选择一个节点');
+        return;
+    }
+    
+    try {
+        // 使用SimpleMindMap的API添加图标
+        // 图标数据格式为: ["type_name"]
+        const iconValue = [`${type}_${name}`];
+        
+        // 检查节点是否已有图标
+        if (window.selectedNode.data?.icon) {
+            // 如果已有图标，询问是否替换
+            window.toast.confirm('当前节点已有图标，是否替换？')
+                .then(confirmed => {
+                    if (confirmed) {
+                        updateNodeIcon(iconValue);
+                    }
+                });
+        } else {
+            updateNodeIcon(iconValue);
+        }
+    } catch (error) {
+        console.error('添加图标失败:', error);
+        window.toast.error('添加图标失败，请重试');
+    }
+}
+
+// 更新节点图标
+function updateNodeIcon(iconValue) {
+    // 使用SimpleMindMap的API设置图标
+    if (window.mindMap && typeof window.mindMap.execCommand === 'function') {
+        window.mindMap.execCommand('SET_NODE_ICON', window.selectedNode, iconValue);
+        // window.toast.success('图标已添加');
+        
+        // 刷新节点显示
+        if (window.selectedNode.render) {
+            window.selectedNode.render();
+        } else {
+            window.mindMap.render();
+        }
+        
+        // 绑定图标点击事件用于编辑
+        bindIconClickEvent();
+    } else {
+        // 备用方案：直接设置节点数据
+        if (window.selectedNode.data) {
+            window.selectedNode.data.icon = iconValue;
+            
+            // 刷新节点显示
+            if (window.selectedNode.render) {
+                window.selectedNode.render();
+            } else {
+                window.mindMap.render();
+            }
+            
+            // window.toast.success('图标已添加（使用备用方法）');
+            
+            // 绑定图标点击事件用于编辑
+            bindIconClickEvent();
+        } else {
+            window.toast.error('添加图标失败：节点数据异常');
+        }
+    }
+}
+
+// 隐藏图标设置panel
+function hideIconPanel() {
+    const panel = document.getElementById('iconPanel');
+    if (panel) {
+        panel.style.display = 'none';
+    }
+    
+    // 恢复右侧工具栏位置
+    restoreRightToolbarPosition();
+}
+
+// 调整右侧工具栏位置
+function adjustRightToolbarForIconPanel() {
+    const rightToolbar = document.querySelector('.right-toolbar');
+    if (rightToolbar) {
+        // 保存原始位置
+        rightToolbar.dataset.originalRight = rightToolbar.style.right || '';
+        
+        // 向右移动300px，为图标panel腾出空间
+        rightToolbar.style.right = '300px';
+    }
+}
+
+// 恢复右侧工具栏位置
+function restoreRightToolbarPosition() {
+    const rightToolbar = document.querySelector('.right-toolbar');
+    if (rightToolbar && rightToolbar.dataset.originalRight !== undefined) {
+        rightToolbar.style.right = rightToolbar.dataset.originalRight;
+        delete rightToolbar.dataset.originalRight;
+    }
+}
+
+// 绑定图标点击事件用于编辑
+function bindIconClickEvent() {
+    // 等待一小段时间让图标渲染完成
+    setTimeout(() => {
+        // 查找所有节点图标
+        const iconElements = document.querySelectorAll('.node-icon');
+        
+        iconElements.forEach(icon => {
+            // 移除旧的事件监听器
+            icon.removeEventListener('click', handleIconClick);
+            
+            // 添加新的事件监听器
+            icon.addEventListener('click', handleIconClick);
+        });
+    }, 100);
+}
+
+// 处理图标点击事件
+function handleIconClick(event) {
+    event.stopPropagation();
+    
+    // 找到对应的节点
+    const nodeElement = event.target.closest('.node');
+    if (!nodeElement) return;
+    
+    // 获取节点ID
+    const nodeId = nodeElement.getAttribute('data-node-id');
+    if (!nodeId) return;
+    
+    // 找到对应的节点对象
+    const node = findNodeById(nodeId);
+    if (!node) return;
+    
+    // 设置当前选中节点
+    window.selectedNode = node;
+    
+    // 显示图标编辑panel
+    showIconEditPanel(event, node);
+}
+
+// 根据ID查找节点
+function findNodeById(nodeId) {
+    // 遍历思维导图节点树查找节点
+    function findNode(node) {
+        if (node.uid === nodeId) {
+            return node;
+        }
+        
+        if (node.children) {
+            for (const child of node.children) {
+                const found = findNode(child);
+                if (found) return found;
+            }
+        }
+        
+        return null;
+    }
+    
+    return findNode(window.mindMap.renderer.root);
+}
+
+// 显示图标编辑panel
+function showIconEditPanel(event, node) {
+    // 隐藏其他编辑panel
+    hideIconEditPanel();
+    
+    // 创建编辑panel
+    const editPanel = document.createElement('div');
+    editPanel.id = 'iconEditPanel';
+    editPanel.className = 'icon-edit-panel';
+    
+    // 获取当前节点的图标
+    const currentIcon = node.data?.icon?.[0] || '';
+    let currentType = '';
+    let currentName = '';
+    
+    if (currentIcon) {
+        const parts = currentIcon.split('_');
+        if (parts.length >= 2) {
+            currentType = parts[0];
+            currentName = parts.slice(1).join('_');
+        }
+    }
+    
+    // 获取当前图标所属分类的所有图标
+    const iconData = getIconData();
+    const currentCategory = iconData.find(cat => cat.type === currentType);
+    
+    if (!currentCategory) {
+        window.toast.warning('无法找到当前图标的分类');
+        return;
+    }
+    
+    // 构建编辑panel内容
+    let panelHTML = `
+        <div class="edit-panel-header">
+            <h6>编辑图标</h6>
+            <button class="close-edit-panel">&times;</button>
+        </div>
+        <div class="edit-panel-content">
+            <div class="current-icon-section">
+                <div class="current-icon-label">当前图标:</div>
+                <div class="current-icon-preview">
+                    ${getIconPreview(currentIcon)}
+                </div>
+            </div>
+            <div class="edit-icon-list">
+    `;
+    
+    // 添加当前分类的所有图标
+    currentCategory.list.forEach(icon => {
+        const isSelected = icon.name === currentName;
+        panelHTML += `
+            <div class="edit-icon-item ${isSelected ? 'selected' : ''}" 
+                 data-type="${currentCategory.type}" 
+                 data-name="${icon.name}">
+                <div class="edit-icon-preview">${icon.icon}</div>
+            </div>
+        `;
+    });
+    
+    panelHTML += `
+            </div>
+            <div class="edit-panel-actions">
+                <button class="btn btn-danger delete-icon-btn">删除图标</button>
+                <button class="btn btn-secondary cancel-edit-btn">取消</button>
+            </div>
+        </div>
+    `;
+    
+    editPanel.innerHTML = panelHTML;
+    document.body.appendChild(editPanel);
+    
+    // 显示面板
+    editPanel.style.display = 'block';
+    editPanel.classList.add('show');
+    
+    // 定位panel到图标位置
+    const iconRect = event.target.getBoundingClientRect();
+    editPanel.style.position = 'fixed';
+    editPanel.style.left = `${iconRect.left}px`;
+    editPanel.style.top = `${iconRect.bottom + 5}px`;
+    editPanel.style.zIndex = '1001';
+    
+    // 确保面板在视口内
+    const panelRect = editPanel.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    
+    // 如果面板超出右边界，调整位置
+    if (panelRect.right > viewportWidth) {
+        editPanel.style.left = `${viewportWidth - panelRect.width - 10}px`;
+    }
+    
+    // 如果面板超出下边界，调整位置
+    if (panelRect.bottom > viewportHeight) {
+        editPanel.style.top = `${iconRect.top - panelRect.height - 5}px`;
+    }
+    
+    // 绑定编辑panel事件
+    editPanel.querySelector('.close-edit-panel').addEventListener('click', hideIconEditPanel);
+    editPanel.querySelector('.cancel-edit-btn').addEventListener('click', hideIconEditPanel);
+    
+    // 绑定图标点击事件
+    editPanel.querySelectorAll('.edit-icon-item').forEach(item => {
+        item.addEventListener('click', function() {
+            const type = this.getAttribute('data-type');
+            const name = this.getAttribute('data-name');
+            
+            // 更新节点图标
+            updateNodeIcon([`${type}_${name}`]);
+            
+            // 隐藏编辑panel
+            hideIconEditPanel();
+        });
+    });
+    
+    // 绑定删除按钮事件
+    editPanel.querySelector('.delete-icon-btn').addEventListener('click', function() {
+        deleteNodeIcon(node);
+        hideIconEditPanel();
+    });
+    
+    // 点击外部关闭编辑panel
+    document.addEventListener('click', handleOutsideClick);
+}
+
+// 获取图标预览
+function getIconPreview(iconValue) {
+    if (!iconValue) return '无';
+    
+    const iconData = getIconData();
+    const parts = iconValue.split('_');
+    if (parts.length < 2) return iconValue;
+    
+    const type = parts[0];
+    const name = parts.slice(1).join('_');
+    
+    // 查找对应的图标
+    const category = iconData.find(cat => cat.type === type);
+    if (!category) return iconValue;
+    
+    const icon = category.list.find(item => item.name === name);
+    if (!icon) return iconValue;
+    
+    return icon.icon;
+}
+
+// 删除节点图标
+function deleteNodeIcon(node) {
+    if (!node) return;
+    
+    try {
+        // 使用SimpleMindMap的API删除图标
+        if (window.mindMap && typeof window.mindMap.execCommand === 'function') {
+            window.mindMap.execCommand('SET_NODE_ICON', node, null);
+            window.toast.success('图标已删除');
+            
+            // 刷新节点显示
+            if (node.render) {
+                node.render();
+            } else {
+                window.mindMap.render();
+            }
+        } else {
+            // 备用方案：直接删除节点数据中的图标
+            if (node.data) {
+                delete node.data.icon;
+                
+                // 刷新节点显示
+                if (node.render) {
+                    node.render();
+                } else {
+                    window.mindMap.render();
+                }
+                
+                window.toast.success('图标已删除（使用备用方法）');
+            }
+        }
+    } catch (error) {
+        console.error('删除图标失败:', error);
+        window.toast.error('删除图标失败，请重试');
+    }
+}
+
+// 隐藏图标编辑panel
+function hideIconEditPanel() {
+    const editPanel = document.getElementById('iconEditPanel');
+    if (editPanel) {
+        editPanel.remove();
+    }
+    
+    // 移除外部点击事件监听器
+    document.removeEventListener('click', handleOutsideClick);
+}
+
+// 处理外部点击事件
+function handleOutsideClick(event) {
+    const editPanel = document.getElementById('iconEditPanel');
+    if (editPanel && !editPanel.contains(event.target)) {
+        hideIconEditPanel();
+    }
+}
+
 // 导出函数
 window.topToolbar = {
+    // 初始化函数
     initTopToolbar,
-    bindTopToolbarEvents,
-    handleNewFile,
-    handleOpenFile,
-    handleSaveAs,
-    handleImport,
-    handleExport,
-    handleUndo,
-    handleRedo,
-    handleFormatBrush,
-    handleAddSiblingNode,
-    handleAddChildNode,
-    handleDeleteNode,
-    handleAddImage,
-    handleAddIcon,
-    handleAddLink,
-    handleAddNote,
-    handleAddTag,
-    handleAddSummary,
-    handleAddAssociativeLine,
-    handleAddFormula,
-    handleAddOuterFrame,
-    handleShowCatalog
+    
+    // 核心功能函数（可能需要直接调用的）
+    showIconPanel,
+    hideIconPanel,
+    showExportPanel,
+    
+    // 工具函数
+    updateNodeOperationButtons,
+    
+    // 数据获取函数
+    getIconData,
+    getIconPreview
 };
