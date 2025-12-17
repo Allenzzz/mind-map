@@ -66,14 +66,14 @@ function handleResetView() {
 function updateZoomDisplay() {
     const scale = window.mindMap.view.scale;
     const zoomPercent = Math.round(scale * 100);
-    // console.log(`当前缩放: ${zoomPercent}%`);
+    // // console.log(`当前缩放: ${zoomPercent}%`);
 }
 
-// ==================== 搜索功能函数 (重构) ====================
+// ==================== 搜索功能函数 (最终版 - 官方API) ====================
 
-function escapeRegExp(string) {
-    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
+// 模块局部变量，用于存储搜索状态
+let _currentSearchIndex = 0;
+let _searchTotal = 0;
 
 function createSearchReplacePanel() {
     if (searchReplacePanelEl) return searchReplacePanelEl;
@@ -94,14 +94,6 @@ function createSearchReplacePanel() {
                 <label class="search-replace-label">替换为:</label>
                 <input type="text" id="replaceInput" class="search-replace-input" placeholder="输入替换文本...">
             </div>
-            <div class="search-replace-options">
-                <label class="search-replace-checkbox">
-                    <input type="checkbox" id="matchCase"> 区分大小写
-                </label>
-                <label class="search-replace-checkbox">
-                    <input type="checkbox" id="wholeWord"> 全词匹配
-                </label>
-            </div>
             <div class="search-replace-actions">
                 <button id="findBtn" class="search-replace-btn search-replace-btn-primary">查找</button>
                 <button id="replaceOneBtn" class="search-replace-btn search-replace-btn-secondary">替换当前</button>
@@ -111,7 +103,7 @@ function createSearchReplacePanel() {
             <div id="searchNavigator" class="search-replace-navigator" style="display: none;">
                 <button id="prevResultBtn" class="search-replace-nav-btn">上一个</button>
                 <span class="search-replace-count">
-                    <span id="currentResultIndex">0</span> / <span id="totalResults">0</span>
+                    <span id="currentResultIndex">1</span> / <span id="totalResults">0</span>
                 </span>
                 <button id="nextResultBtn" class="search-replace-nav-btn">下一个</button>
             </div>
@@ -120,6 +112,39 @@ function createSearchReplacePanel() {
     document.body.appendChild(panel);
     searchReplacePanelEl = panel;
     bindSearchReplaceEvents();
+
+    // 监听官方搜索事件来更新UI和内部状态
+    if (window.mindMap && window.mindMap.search) {
+        window.mindMap.on('search_info_change', (data) => {
+            // console.log('search_info_change event fired:', data);
+            const { total, currentIndex } = data;
+            // 更新内部状态
+            _searchTotal = total;
+            _currentSearchIndex = currentIndex;
+
+            // 更新UI
+            const resultsDiv = searchReplacePanelEl.querySelector('#searchResults');
+            const navigator = searchReplacePanelEl.querySelector('#searchNavigator');
+            const hasResults = total > 0;
+            
+            resultsDiv.textContent = hasResults ? `找到 ${total} 个匹配项` : '未找到匹配项';
+            navigator.style.display = hasResults ? 'flex' : 'none';
+
+            if (hasResults) {
+                if (typeof currentIndex === 'number' && currentIndex >= 0) {
+                    searchReplacePanelEl.querySelector('#currentResultIndex').textContent = currentIndex + 1;
+                }
+                searchReplacePanelEl.querySelector('#totalResults').textContent = total;
+            }
+
+            // 更新按钮状态
+            searchReplacePanelEl.querySelector('#prevResultBtn').disabled = !hasResults;
+            searchReplacePanelEl.querySelector('#nextResultBtn').disabled = !hasResults;
+            searchReplacePanelEl.querySelector('#replaceOneBtn').disabled = !hasResults;
+            searchReplacePanelEl.querySelector('#replaceAllBtn').disabled = !hasResults;
+        });
+    }
+
     return panel;
 }
 
@@ -139,6 +164,7 @@ function bindSearchReplaceEvents() {
             hideSearchReplacePanel();
         }
     });
+    // console.log('Search/Replace panel event listeners bound.');
 }
 
 function toggleSearchReplacePanel() {
@@ -163,9 +189,23 @@ function showSearchReplacePanel() {
 
 function hideSearchReplacePanel() {
     if (searchReplacePanelEl && searchReplacePanelEl.style.display === 'block') {
-        clearSearchResults(); // 关闭时清除搜索结果和高亮
+        // 关闭时清除搜索状态
+        if (window.mindMap && window.mindMap.search) {
+            window.mindMap.search.endSearch();
+        }
         searchReplacePanelEl.style.display = 'none';
         searchReplacePanelEl.classList.remove('show');
+        // 显式重置本地状态，确保下次打开时是干净的
+        _currentSearchIndex = 0;
+        _searchTotal = 0;
+        // 清除UI显示
+        const resultsDiv = searchReplacePanelEl.querySelector('#searchResults');
+        const navigator = searchReplacePanelEl.querySelector('#searchNavigator');
+        if (resultsDiv) resultsDiv.textContent = '';
+        if (navigator) navigator.style.display = 'none';
+        // 恢复默认计数显示
+        searchReplacePanelEl.querySelector('#currentResultIndex').textContent = '1';
+        searchReplacePanelEl.querySelector('#totalResults').textContent = '0';
     }
 }
 
@@ -177,217 +217,66 @@ function handleSearchInputKeyup(e) {
     }
 }
 
-function walk(node, callback) {
-    callback(node);
-    if (node.children && node.children.length > 0) {
-        node.children.forEach(child => {
-            walk(child, callback);
-        });
-    }
-}
-
 function performFind() {
-    clearSearchResults();
-    if (!searchReplacePanelEl) return;
-    const searchText = searchReplacePanelEl.querySelector('#searchInput').value.trim();
-    if (!searchText) {
+    // console.log('performFind: Function called.');
+    if (!window.mindMap || !window.mindMap.search || !searchReplacePanelEl) {
+        // console.log('performFind: Conditions not met for search.', { mindMap: !!window.mindMap, search: !!(window.mindMap && window.mindMap.search), searchReplacePanelEl: !!searchReplacePanelEl });
         return;
     }
-    const nodeList = [];
-    walk(window.mindMap.renderer.root, node => {
-        // 保存原始文本（如果尚未保存）
-        if (node._originalText === undefined) {
-            node._originalText = node.getData('text');
-        }
-        // 在原始文本（纯文本）上进行搜索
-        const textToSearch = node.getData('richText') ? new DOMParser().parseFromString(node._originalText, 'text/html').body.textContent || '' : node._originalText;
-        if (textToSearch.toLowerCase().includes(searchText.toLowerCase())) {
-            nodeList.push(node);
-        }
-    });
-    
-    if (nodeList.length > 0) {
-        const regex = new RegExp(`(${escapeRegExp(searchText)})`, 'gi');
-        nodeList.forEach(node => {
-            const originalText = node._originalText;
-            const highlightedText = originalText.replace(regex, '<mark>$1</mark>');
-            node.setText(highlightedText, true);
-        });
+    const searchText = searchReplacePanelEl.querySelector('#searchInput').value.trim();
+    if (!searchText) {
+        window.toast.info('请输入查找内容');
+        // console.log('performFind: No search text provided.');
+        return;
     }
-
-    showSearchResults(nodeList, searchText);
-}
-
-function showSearchResults(results, searchText) {
-    if (!searchReplacePanelEl) return;
-    const resultsDiv = searchReplacePanelEl.querySelector('#searchResults');
-    const navigator = searchReplacePanelEl.querySelector('#searchNavigator');
-    const totalResults = results.length;
-    
-    if (totalResults === 0) {
-        resultsDiv.textContent = `未找到包含“${searchText}”的节点`;
-        navigator.style.display = 'none';
-    } else {
-        resultsDiv.textContent = `找到 ${totalResults} 个匹配项`;
-        navigator.style.display = 'flex';
-        searchReplacePanelEl.querySelector('#currentResultIndex').textContent = '0';
-        searchReplacePanelEl.querySelector('#totalResults').textContent = totalResults;
-    }
-    resultsDiv.classList.add('show');
-    
-    window.currentSearchResults = results;
-    window.currentSearchIndex = -1; // 准备好跳转到第一个
-    window.currentSearchText = searchText;
-    
-    updateNavigationButtons();
-
-    if (results.length > 0) {
-        goToSearchResult(0);
-    }
-}
-
-function clearSearchResults() {
-    if (window.currentSearchResults && window.currentSearchResults.length > 0) {
-        window.currentSearchResults.forEach(node => {
-            if (node && node._originalText !== undefined) {
-                node.setText(node._originalText);
-                delete node._originalText;
-            }
-        });
-    }
-    if (searchReplacePanelEl) {
-        const resultsDiv = searchReplacePanelEl.querySelector('#searchResults');
-        const navigator = searchReplacePanelEl.querySelector('#searchNavigator');
-        if (resultsDiv) {
-            resultsDiv.classList.remove('show');
-            resultsDiv.textContent = '';
-        }
-        if (navigator) navigator.style.display = 'none';
-    }
-    window.currentSearchResults = null;
-    window.currentSearchIndex = -1;
-    window.currentSearchText = '';
-    if (window.lastHighlightNode) {
-        window.lastHighlightNode.closeHighlight();
-        window.lastHighlightNode = null;
-    }
-}
-
-function goToSearchResult(index) {
-    if (!window.currentSearchResults || index < 0 || index >= window.currentSearchResults.length) return;
-    
-    if (window.lastHighlightNode) {
-        window.lastHighlightNode.closeHighlight();
-    }
-
-    const node = window.currentSearchResults[index];
-    if (node) {
-        try {
-            node.active();
-            window.lastHighlightNode = node;
-            window.selectedNode = node;
-            window.mindMap.view.fit();
-            
-            window.currentSearchIndex = index;
-            
-            if (searchReplacePanelEl) {
-                searchReplacePanelEl.querySelector('#currentResultIndex').textContent = index + 1;
-            }
-            updateNavigationButtons();
-        } catch (error) {
-            console.error('跳转搜索结果失败:', error);
-        }
-    }
+    // console.log('performFind: Calling mindMap.search.search with:', searchText);
+    // 每次点击查找，都相当于查找下一个
+    window.mindMap.search.search(searchText);
 }
 
 function goToPrevResult() {
-    if (!window.currentSearchResults || window.currentSearchResults.length === 0) return;
-    let newIndex = window.currentSearchIndex - 1;
-    if (newIndex < 0) {
-        newIndex = window.currentSearchResults.length - 1;
+    // console.log('goToPrevResult: Function called.');
+    if (!window.mindMap || !window.mindMap.search || _searchTotal <= 0) {
+        // console.log('goToPrevResult: Conditions not met for navigating previous.', { mindMap: !!window.mindMap, search: !!(window.mindMap && window.mindMap.search), _searchTotal, _currentSearchIndex });
+        return;
     }
-    goToSearchResult(newIndex);
+    // 计算上一个索引
+    const newIndex = (_currentSearchIndex - 1 + _searchTotal) % _searchTotal;
+    // console.log('goToPrevResult: Calculating newIndex:', newIndex, ' (current _currentSearchIndex:', _currentSearchIndex, ' _searchTotal:', _searchTotal, ')');
+    // update currIndex
+    searchReplacePanelEl.querySelector('#currentResultIndex').textContent = _currentSearchIndex;
+    
+    window.mindMap.search.jump(newIndex);
+    _currentSearchIndex = newIndex===0 ?_searchTotal: newIndex;
 }
 
 function goToNextResult() {
-    if (!window.currentSearchResults || window.currentSearchResults.length === 0) return;
-    let newIndex = window.currentSearchIndex + 1;
-    if (newIndex >= window.currentSearchResults.length) {
-        newIndex = 0;
+    // console.log('goToNextResult: Function called.');
+    if (!window.mindMap || !window.mindMap.search || !searchReplacePanelEl) {
+        // console.log('goToNextResult: Conditions not met for navigating next.', { mindMap: !!window.mindMap, search: !!(window.mindMap && window.mindMap.search), searchReplacePanelEl: !!searchReplacePanelEl });
+        return;
     }
-    goToSearchResult(newIndex);
-}
-
-function updateNavigationButtons() {
-    if (!searchReplacePanelEl) return;
-    const hasResults = window.currentSearchResults && window.currentSearchResults.length > 0;
-    searchReplacePanelEl.querySelector('#prevResultBtn').disabled = !hasResults;
-    searchReplacePanelEl.querySelector('#nextResultBtn').disabled = !hasResults;
-    searchReplacePanelEl.querySelector('#replaceOneBtn').disabled = !hasResults;
-    searchReplacePanelEl.querySelector('#replaceAllBtn').disabled = !hasResults;
+    const searchText = searchReplacePanelEl.querySelector('#searchInput').value.trim();
+    if (!searchText) {
+        // console.log('goToNextResult: No search text provided.');
+        return;
+    }
+    // console.log('goToNextResult: Calling mindMap.search.search with:', searchText);
+    // 再次调用search会查找下一个
+    window.mindMap.search.search(searchText);
 }
 
 function replaceCurrent() {
-    if (!window.currentSearchResults || window.currentSearchIndex === -1 || !searchReplacePanelEl) return;
-    
+    if (!window.mindMap || !window.mindMap.search || !searchReplacePanelEl) return;
     const replaceText = searchReplacePanelEl.querySelector('#replaceInput').value;
-    const currentNode = window.currentSearchResults[window.currentSearchIndex];
-    const searchText = window.currentSearchText;
-    
-    if (currentNode && currentNode.data) {
-        // 统一在纯文本上进行替换
-        const originalText = currentNode._originalText !== undefined ? currentNode._originalText : currentNode.getData('text');
-        const textToSearch = currentNode.getData('richText') ? new DOMParser().parseFromString(originalText, 'text/html').body.textContent || '' : originalText;
-        const newText = textToSearch.replace(new RegExp(escapeRegExp(searchText), 'gi'), replaceText);
-
-        // 使用 execCommand 来更新文本、触发重绘并记录历史
-        window.mindMap.execCommand('SET_NODE_TEXT', currentNode, newText, false);
-        window.toast.success('已替换当前节点');
-
-        // 从结果中移除并准备跳转
-        window.currentSearchResults.splice(window.currentSearchIndex, 1);
-        
-        if (window.currentSearchResults.length > 0) {
-            // 如果当前索引超出了范围，则回到第一个
-            if (window.currentSearchIndex >= window.currentSearchResults.length) {
-                window.currentSearchIndex = 0;
-            }
-            // 更新UI并跳转到下一个节点
-            showSearchResults(window.currentSearchResults, searchText);
-            goToSearchResult(window.currentSearchIndex);
-        } else {
-            // 已全部替换完成
-            hideSearchReplacePanel();
-        }
-    }
+    // 第二个参数为true代表替换后自动跳转到下一个
+    window.mindMap.search.replace(replaceText, true);
 }
 
 function replaceAll() {
-    if (!window.currentSearchResults || window.currentSearchResults.length === 0 || !searchReplacePanelEl) return;
-    
+    if (!window.mindMap || !window.mindMap.search || !searchReplacePanelEl) return;
     const replaceText = searchReplacePanelEl.querySelector('#replaceInput').value;
-    const resultsCount = window.currentSearchResults.length;
-    const searchText = window.currentSearchText;
-
-    // 将所有操作作为一个历史记录
-    window.mindMap.command.addHistory();
-
-    // 复制数组进行遍历，以防在循环中修改数组导致问题
-    const nodesToReplace = [...window.currentSearchResults];
-
-    nodesToReplace.forEach(node => {
-        if (node && node.data) {
-            const originalText = node._originalText !== undefined ? node._originalText : node.getData('text');
-            const textToSearch = node.getData('richText') ? new DOMParser().parseFromString(originalText, 'text/html').body.textContent || '' : originalText;
-            const newText = textToSearch.replace(new RegExp(escapeRegExp(searchText), 'gi'), replaceText);
-            
-            // 对每个节点都使用 execCommand
-            window.mindMap.execCommand('SET_NODE_TEXT', node, newText, false);
-        }
-    });
-    
-    window.toast.success(`已全部替换 ${resultsCount} 个节点`);
-    hideSearchReplacePanel(); // 完成后关闭面板
+    window.mindMap.search.replaceAll(replaceText);
 }
 
 window.bottomToolbar = {
