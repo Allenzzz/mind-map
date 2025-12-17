@@ -99,18 +99,25 @@ function definePanelContents() {
     panelContents.theme = {
         title: '主题选择',
         content: `
-            <div class="theme-grid">
-                <div class="theme-item" data-theme="default">
-                    <div class="theme-preview" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
-                    <div class="theme-name">默认主题</div>
+            <div class="theme-panel">
+                <div class="theme-tabs">
+                    <button class="theme-tab active" data-tab="light">浅色主题</button>
+                    <button class="theme-tab" data-tab="dark">深色主题</button>
+                    <button class="theme-tab" data-tab="classic">经典主题</button>
                 </div>
-                <div class="theme-item" data-theme="dark">
-                    <div class="theme-preview" style="background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);"></div>
-                    <div class="theme-name">深色主题</div>
-                </div>
-                <div class="theme-item" data-theme="classic">
-                    <div class="theme-preview" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
-                    <div class="theme-name">经典主题</div>
+                <div class="theme-content">
+                    <div class="theme-list" id="lightThemes">
+                        <!-- 浅色主题将通过JavaScript动态生成 -->
+                        <div class="theme-loading">正在加载主题...</div>
+                    </div>
+                    <div class="theme-list" id="darkThemes" style="display: none;">
+                        <!-- 深色主题将通过JavaScript动态生成 -->
+                        <div class="theme-loading">正在加载主题...</div>
+                    </div>
+                    <div class="theme-list" id="classicThemes" style="display: none;">
+                        <!-- 经典主题将通过JavaScript动态生成 -->
+                        <div class="theme-loading">正在加载主题...</div>
+                    </div>
                 </div>
             </div>
         `
@@ -357,6 +364,11 @@ function showPanel(panelId) {
     panel.style.display = 'block';
     setTimeout(() => {
         panel.classList.add('show');
+        
+        // 如果是主题面板，初始化主题相关功能
+        if (panelId === 'theme') {
+            initThemePanel();
+        }
     }, 10);
     
     currentOpenPanelId = panelId;
@@ -473,10 +485,329 @@ function resetBasicStyle() {
 
 // 应用主题
 function applyTheme(theme) {
+    console.log('应用主题:', theme);
+    console.log('window.mindMap:', window.mindMap);
+    console.log('window.mindMap类型:', typeof window.mindMap);
+    
     if (window.mindMap) {
-        window.mindMap.setTheme(theme);
-        window.toast.success(`已切换到${theme}主题`);
+        try {
+            console.log('调用setTheme前，当前主题:', window.mindMap.getTheme());
+            console.log('调用setTheme...');
+            
+            // 直接应用主题
+            window.mindMap.setTheme(theme);
+            
+            console.log('调用setTheme后，当前主题:', window.mindMap.getTheme());
+            
+            // 更新主题选择状态
+            updateThemeSelection(theme);
+            
+            // 显示成功消息
+            const themeName = getThemeName(theme);
+            console.log('主题应用成功:', themeName);
+            
+            if (window.toast) {
+                window.toast.success(`已切换到${themeName}主题`);
+            }
+        } catch (error) {
+            console.error('应用主题失败:', error);
+            console.error('错误详情:', error.stack);
+            
+            if (window.toast) {
+                window.toast.error('应用主题失败，请重试');
+            }
+        }
+    } else {
+        console.error('mindMap对象不存在');
+        console.log('检查全局对象:', Object.keys(window).filter(k => k.includes('mind')));
+        
+        if (window.toast) {
+            window.toast.error('思维导图未初始化');
+        }
     }
+}
+
+// 获取主题名称
+function getThemeName(themeValue) {
+    // 首先尝试从主题插件中获取名称
+    if (typeof window.simpleMindMapPluginThemes !== 'undefined') {
+        try {
+            const themePlugin = window.simpleMindMapPluginThemes;
+            
+            // 在浅色主题中查找
+            const lightTheme = themePlugin.lightList?.find(t => t.value === themeValue);
+            if (lightTheme) return lightTheme.name;
+            
+            // 在深色主题中查找
+            const darkTheme = themePlugin.darkList?.find(t => t.value === themeValue);
+            if (darkTheme) return darkTheme.name;
+        } catch (error) {
+            console.warn('从主题插件获取名称失败:', error);
+        }
+    }
+    
+    // 默认名称映射
+    const defaultThemeNames = {
+        'default': '默认主题',
+        'skyGreen': '天空绿',
+        'freshGreen': '清新绿',
+        'dark': '深色主题',
+        'darkBlack': '深黑主题',
+        'classic2': '经典蓝',
+        'classic3': '经典橙',
+        'classic': '经典主题',
+        'blackHumour': '黑色幽默',
+        'lateNightOffice': '深夜办公室',
+        'blackGold': '黑金',
+        'orangeJuice': '橙汁',
+        'neonLamp': '霓虹灯',
+        'darkNightLceBlade': '暗夜冰刃',
+        'dark2': '暗色2',
+        'dark3': '暗色3',
+        'dark4': '暗色4',
+        'dark5': '暗色5',
+        'dark6': '暗色6',
+        'dark7': '暗色7'
+    };
+    
+    return defaultThemeNames[themeValue] || themeValue;
+}
+
+// 更新主题选择状态
+function updateThemeSelection(themeValue) {
+    // 移除所有主题项的选中状态
+    document.querySelectorAll('.theme-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    
+    // 添加当前主题的选中状态
+    const currentThemeItem = document.querySelector(`[data-theme="${themeValue}"]`);
+    if (currentThemeItem) {
+        currentThemeItem.classList.add('active');
+    }
+}
+
+// 初始化主题面板
+function initThemePanel() {
+    // 初始化标签切换功能
+    handleThemeTabSwitch();
+    
+    // 加载主题数据
+    loadThemeData();
+    
+    // 获取当前主题并设置选中状态
+    if (window.mindMap) {
+        const currentTheme = window.mindMap.getTheme();
+        updateThemeSelection(currentTheme);
+    }
+}
+
+// 加载主题数据
+function loadThemeData() {
+    console.log('开始加载主题数据...');
+    
+    // 检查主题插件是否可用
+    if (typeof window.simpleMindMapPluginThemes === 'undefined') {
+        console.warn('主题插件未加载，使用默认主题');
+        console.log('window.simpleMindMapPluginThemes:', window.simpleMindMapPluginThemes);
+        console.log('检查全局对象:', Object.keys(window).filter(k => k.includes('simpleMindMap')));
+        loadDefaultThemes();
+        return;
+    }
+    
+    try {
+        const themePlugin = window.simpleMindMapPluginThemes;
+        console.log('主题插件对象:', themePlugin);
+        console.log('插件类型:', typeof themePlugin);
+        console.log('插件属性:', Object.keys(themePlugin));
+        
+        // 直接访问主题列表
+        let lightThemes = [];
+        let darkThemes = [];
+        
+        // 从插件对象中获取主题列表
+        if (themePlugin.lightList && Array.isArray(themePlugin.lightList)) {
+            lightThemes = themePlugin.lightList;
+            console.log('浅色主题数量:', lightThemes.length);
+            console.log('浅色主题示例:', lightThemes.slice(0, 3));
+        } else {
+            console.warn('无法找到浅色主题列表，检查lightList属性');
+            console.log('themePlugin.lightList:', themePlugin.lightList);
+        }
+        
+        if (themePlugin.darkList && Array.isArray(themePlugin.darkList)) {
+            darkThemes = themePlugin.darkList;
+            console.log('深色主题数量:', darkThemes.length);
+            console.log('深色主题示例:', darkThemes.slice(0, 3));
+        } else {
+            console.warn('无法找到深色主题列表，检查darkList属性');
+            console.log('themePlugin.darkList:', themePlugin.darkList);
+        }
+        
+        // 如果主题列表为空，尝试访问default属性
+        if (lightThemes.length === 0 && themePlugin.default && themePlugin.default.lightList) {
+            console.log('尝试通过default属性访问浅色主题');
+            lightThemes = themePlugin.default.lightList;
+        }
+        
+        if (darkThemes.length === 0 && themePlugin.default && themePlugin.default.darkList) {
+            console.log('尝试通过default属性访问深色主题');
+            darkThemes = themePlugin.default.darkList;
+        }
+        
+        // 渲染主题列表
+        console.log('渲染浅色主题列表，数量:', lightThemes.length);
+        renderThemeList('lightThemes', lightThemes);
+        
+        console.log('渲染深色主题列表，数量:', darkThemes.length);
+        renderThemeList('darkThemes', darkThemes);
+        
+        // 经典主题（合并浅色和深色中的经典主题）
+        const classicThemes = [
+            ...lightThemes.filter(t => t && t.value && t.value.includes('classic')),
+            ...darkThemes.filter(t => t && t.value && (t.value.includes('classic') || t.value === 'classic'))
+        ];
+        console.log('经典主题数量:', classicThemes.length);
+        renderThemeList('classicThemes', classicThemes);
+        
+        // 如果没有主题，使用默认主题
+        if (lightThemes.length === 0 && darkThemes.length === 0) {
+            console.warn('主题数据为空，使用默认主题');
+            loadDefaultThemes();
+        } else {
+            console.log('主题数据加载成功！');
+            console.log('总计浅色主题:', lightThemes.length);
+            console.log('总计深色主题:', darkThemes.length);
+            console.log('总计经典主题:', classicThemes.length);
+        }
+        
+    } catch (error) {
+        console.error('加载主题数据失败:', error);
+        console.error('错误详情:', error.stack);
+        loadDefaultThemes();
+    }
+}
+
+// 渲染主题列表
+function renderThemeList(containerId, themes) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    
+    if (!themes || themes.length === 0) {
+        container.innerHTML = '<div class="theme-empty">暂无主题</div>';
+        return;
+    }
+    
+    let html = '';
+    themes.forEach(theme => {
+        const themeColor = getThemePreviewColor(theme.theme);
+        html += `
+            <div class="theme-item" data-theme="${theme.value}">
+                <div class="theme-preview" style="background: ${themeColor}">
+                    <div class="theme-preview-inner">
+                        <div class="preview-root" style="background: ${theme.theme?.root?.fillColor || '#007bff'}"></div>
+                        <div class="preview-branch" style="background: ${theme.theme?.second?.fillColor || '#28a745'}"></div>
+                    </div>
+                </div>
+                <div class="theme-name">${theme.name}</div>
+            </div>
+        `;
+    });
+    
+    
+    container.innerHTML = html;
+    
+    // 重新绑定主题点击事件
+    bindThemeItemEvents();
+}
+
+// 获取主题预览颜色
+function getThemePreviewColor(themeConfig) {
+    if (!themeConfig) return '#f8f9fa';
+    
+    // 优先使用背景色
+    if (themeConfig.backgroundColor) {
+        return themeConfig.backgroundColor;
+    }
+    
+    // 其次使用根节点填充色
+    if (themeConfig.root?.fillColor) {
+        return themeConfig.root.fillColor;
+    }
+    
+    // 最后使用默认颜色
+    return '#f8f9fa';
+}
+
+// 加载默认主题（当插件不可用时）
+function loadDefaultThemes() {
+    console.log('加载默认主题...');
+    
+    const defaultThemes = [
+        { value: 'default', name: '默认主题', theme: { backgroundColor: '#f7faf5' } },
+        { value: 'skyGreen', name: '天空绿', theme: { backgroundColor: '#54a55c' } },
+        { value: 'freshGreen', name: '清新绿', theme: { backgroundColor: '#28a745' } },
+        { value: 'dark', name: '深色主题', theme: { backgroundColor: '#2c3550' } },
+        { value: 'darkBlack', name: '深黑主题', theme: { backgroundColor: '#000000' } },
+        { value: 'classic', name: '经典主题', theme: { backgroundColor: '#f0f0f0' } },
+        { value: 'classic2', name: '经典蓝', theme: { backgroundColor: '#000bff' } },
+        { value: 'classic3', name: '经典橙', theme: { backgroundColor: '#f83c64' } },
+        { value: 'classic4', name: '经典绿', theme: { backgroundColor: '#00ff00' } },
+        { value: 'classic5', name: '经典紫', theme: { backgroundColor: '#800080' } }
+    ];
+    
+    console.log('默认主题数量:', defaultThemes.length);
+    
+    // 浅色主题（不包含dark的）
+    const lightThemes = defaultThemes.filter(t => !t.value.includes('dark'));
+    console.log('浅色默认主题:', lightThemes.length);
+    renderThemeList('lightThemes', lightThemes);
+    
+    // 深色主题（包含dark的）
+    const darkThemes = defaultThemes.filter(t => t.value.includes('dark'));
+    console.log('深色默认主题:', darkThemes.length);
+    renderThemeList('darkThemes', darkThemes);
+    
+    // 经典主题（包含classic的）
+    const classicThemes = defaultThemes.filter(t => t.value.includes('classic'));
+    console.log('经典默认主题:', classicThemes.length);
+    renderThemeList('classicThemes', classicThemes);
+}
+
+// 绑定主题项事件
+function bindThemeItemEvents() {
+    document.querySelectorAll('.theme-item').forEach(item => {
+        item.addEventListener('click', function() {
+            const theme = this.getAttribute('data-theme');
+            applyTheme(theme);
+        });
+    });
+}
+
+// 处理主题标签切换
+function handleThemeTabSwitch() {
+    const themeTabs = document.querySelectorAll('.theme-tab');
+    const themeLists = document.querySelectorAll('.theme-list');
+    
+    themeTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            const targetTab = this.getAttribute('data-tab');
+            
+            // 更新标签状态
+            themeTabs.forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            
+            // 显示对应的主题列表
+            themeLists.forEach(list => {
+                list.style.display = 'none';
+            });
+            
+            const targetList = document.getElementById(targetTab + 'Themes');
+            if (targetList) {
+                targetList.style.display = 'block';
+            }
+        });
+    });
 }
 
 // 应用结构

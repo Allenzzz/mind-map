@@ -12,7 +12,9 @@
     
     <!-- Simple Mind Map CSS -->
     <link href="{% static 'css/simpleMindMap.umd.min.css' %}" rel="stylesheet">
-    
+    <link href="{% static 'css/smm.esm.css' %}" rel="stylesheet">
+
+
     <!-- 自定义CSS -->
      <link href="{% static 'css/minds.css' %}" rel="stylesheet">
     {% block extra_css %}{% endblock %}
@@ -253,54 +255,19 @@
         </button>
     </div>
     
-    <!-- 查找替换面板 -->
-    <div id="searchReplacePanel" class="search-replace-panel">
-        <div class="search-replace-header">
-            <h6>查找替换</h6>
-            <button class="search-replace-close">&times;</button>
-        </div>
-        <div class="search-replace-content">
-            <div class="search-replace-group">
-                <label class="search-replace-label">查找内容:</label>
-                <input type="text" id="searchInput" class="search-replace-input" placeholder="输入要查找的文本...">
-            </div>
-            <div class="search-replace-group">
-                <label class="search-replace-label">替换为:</label>
-                <input type="text" id="replaceInput" class="search-replace-input" placeholder="输入替换文本...">
-            </div>
-            <div class="search-replace-options">
-                <label class="search-replace-checkbox">
-                    <input type="checkbox" id="matchCase"> 区分大小写
-                </label>
-                <label class="search-replace-checkbox">
-                    <input type="checkbox" id="wholeWord"> 全词匹配
-                </label>
-            </div>
-            <div class="search-replace-actions">
-                <button id="findBtn" class="search-replace-btn search-replace-btn-primary">查找</button>
-                <button id="replaceOneBtn" class="search-replace-btn search-replace-btn-secondary">替换当前</button>
-                <button id="replaceAllBtn" class="search-replace-btn search-replace-btn-primary">全部替换</button>
-            </div>
-            <div id="searchResults" class="search-replace-results"></div>
-            <div id="searchNavigator" class="search-replace-navigator" style="display: none;">
-                <button id="prevResultBtn" class="search-replace-nav-btn">上一个</button>
-                <span class="search-replace-count">
-                    <span id="currentResultIndex">0</span> / <span id="totalResults">0</span>
-                </span>
-                <button id="nextResultBtn" class="search-replace-nav-btn">下一个</button>
-            </div>
-        </div>
-    </div>
+    <!-- 查找替换面板将由JS动态创建 -->
 
     <!-- JavaScript依赖 -->
     <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'js/axios.min.js' %}"></script>
     <script src="{% static 'js/simpleMindMap.umd.min.js' %}"></script>
+    <script src="{% static 'js/theme.iife.min.js' %}"></script>
+
     <script src="{% static 'js/simple-toast.js' %}"></script>
-    <script src="{% static 'js/bs-tools.js' %}"></script>
     <script src="{% static 'js/top-bar.js' %}"></script>
     <script src="{% static 'js/right-bar.js' %}"></script>
     <script src="{% static 'js/bottom-bar.js' %}"></script>
+    <script src="{% static 'js/bs-tools.js' %}"></script>
     
     {% block extra_js %}{% endblock %}
 </body>

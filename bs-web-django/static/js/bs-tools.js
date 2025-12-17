@@ -22,6 +22,48 @@ function initMindMap(containerId) {
     }
 
     // console.log('SimpleMindMap库已加载:', typeof SimpleMindMap);
+    
+    // 检查主题插件是否加载
+    if (typeof simpleMindMapPluginThemes !== 'undefined') {
+        console.log('主题插件已加载:', simpleMindMapPluginThemes);
+        console.log('主题插件类型:', typeof simpleMindMapPluginThemes);
+        console.log('主题插件属性:', Object.keys(simpleMindMapPluginThemes));
+        
+        // 主题插件可能不是一个构造函数，而是一个包含主题数据的对象
+        // 尝试使用主题插件中的数据定义主题
+        try {
+            const themePlugin = simpleMindMapPluginThemes;
+            
+            // 检查是否有lightList和darkList
+            if (themePlugin.lightList && Array.isArray(themePlugin.lightList)) {
+                console.log('注册浅色主题:', themePlugin.lightList.length);
+                themePlugin.lightList.forEach(theme => {
+                    if (theme && theme.value && theme.theme) {
+                        // 使用MindMap.defineTheme定义主题
+                        SimpleMindMap.defineTheme(theme.value, theme.theme);
+                        console.log('定义主题:', theme.value);
+                    }
+                });
+            }
+            
+            if (themePlugin.darkList && Array.isArray(themePlugin.darkList)) {
+                console.log('注册深色主题:', themePlugin.darkList.length);
+                themePlugin.darkList.forEach(theme => {
+                    if (theme && theme.value && theme.theme) {
+                        // 使用MindMap.defineTheme定义主题
+                        SimpleMindMap.defineTheme(theme.value, theme.theme);
+                        console.log('定义主题:', theme.value);
+                    }
+                });
+            }
+            
+            console.log('主题插件数据已注册为SimpleMindMap主题');
+        } catch (error) {
+            console.error('注册主题插件数据失败:', error);
+        }
+    } else {
+        console.warn('主题插件未加载，主题功能可能受限');
+    }
 
     // 初始化数据 - SimpleMindMap构造函数期望的是root对象
     const initRootData = {
@@ -158,6 +200,8 @@ function initMindMap(containerId) {
 
     return mindMap;
 }
+
+
 
 // 绑定工具栏事件 - 使用模块化工具栏
 function bindToolbarEvents() {
