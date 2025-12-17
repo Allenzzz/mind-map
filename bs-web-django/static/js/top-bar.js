@@ -7,9 +7,7 @@ function initTopToolbar() {
         console.error('思维导图未初始化，无法初始化顶部工具栏');
         return;
     }
-    
-    // console.log('初始化顶部工具栏...');
-    
+      
     // 绑定顶部工具栏事件
     bindTopToolbarEvents();
 }
@@ -1122,24 +1120,74 @@ function handleAddTag() {
 
 // 添加概要
 function handleAddSummary() {
+    
+    // 检查selectedNode是否存在
     if (!window.selectedNode) {
         window.toast.warning('请先选择一个节点');
         return;
     }
+    
+    // 检查是否为根节点，根节点通常不能有概要
+    if (window.selectedNode.isRoot) {
+        window.toast.warning('不能为根节点添加概要');
+        return;
+    }
 
-    const summary = '概要';
-    if (summary) {
-        window.mindMap.execCommand('SET_NODE_GENERALIZATION', window.selectedNode, {
-            text: summary,
-            expand: true
+    // 检查节点是否已有概要
+    // 直接检查selectedNode.data.generalization，但使用可选链操作符避免错误
+    try {
+        if (window.selectedNode.data?.generalization) {
+            window.toast.warning('当前节点已存在概要');
+            return;
+        }
+    } catch (error) {
+        console.warn('检查节点概要失败:', error);
+        // 如果检查失败，继续执行添加操作
+    }
+
+    // 使用mindMap的execCommand添加概要
+    // 根据SimpleMindMap的API，使用ADD_GENERALIZATION命令
+    try {
+        window.mindMap.execCommand('ADD_GENERALIZATION', {
+            text: "概要",
+            expand: true,
+            isActive: false
         });
-        // 这里需要渲染到画布
+        
+        window.toast.success('概要已添加');
+    } catch (error) {
+        console.error('添加概要失败:', error);
+        
+        // 如果execCommand失败，尝试直接设置数据
+        try {
+            if (window.selectedNode.data) {
+                window.selectedNode.data.generalization = {
+                    text: "概要",
+                    expand: true,
+                    isActive: false
+                };
+                
+                // 刷新该节点
+                if (window.selectedNode.render) {
+                    window.selectedNode.render();
+                } else {
+                    window.mindMap.render();
+                }
+                
+                window.toast.success('概要已添加（使用备用方法）');
+            } else {
+                window.toast.error('添加概要失败：节点数据异常');
+            }
+        } catch (fallbackError) {
+            console.error('备用方法也失败:', fallbackError);
+            window.toast.error('添加概要失败，请重试');
+        }
     }
 }
 
 // 添加关联线
 function handleAddAssociativeLine() {
-    // window.mindMap.
+    window.mindMap.associativeLine.createLineFromActiveNode()
 }
 
 // 添加公式
